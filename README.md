@@ -1,20 +1,37 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# SunSpark Solar Solution
 
-# Run and deploy your AI Studio app
+Website of SunSpark Solar Solution: React 18, Vite 5, Tailwind CSS 4 and a Three.js hero, hosted on Vercel.
 
-This contains everything you need to run your app locally.
+## Run it
 
-View your app in AI Studio: https://ai.studio/apps/aeb9cd21-f978-4bd7-bb50-a0d41baa49f7
+```
+npm install
+npm run dev       # http://localhost:3000
+npm test          # lead handling and calculator tests
+npm run build     # production files in dist/
+npm run preview   # serve the production build
+```
 
-## Run Locally
+## Settings
 
-**Prerequisites:**  Node.js
+Copy `.env.example` to `.env` for local work. On Vercel, add the same names under
+Project Settings > Environment Variables, then redeploy.
 
+| Name | Needed for | Without it |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | AI replies in the chatbot | The chatbot offers the FAQ answers and WhatsApp |
+| `RESEND_API_KEY`, `LEAD_TO_EMAIL` | Emailing enquiries from our own backend | Enquiries go to the Web3Forms inbox |
+| `LEAD_FROM_EMAIL` | Sending from your own domain | Resend's test sender, which only reaches your own Resend address |
 
-1. Install dependencies:
-   `npm install`
-2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`. It is used only by the server (`api/chat.js`). Never add a `VITE_` prefix, because that publishes the key to the browser. On Vercel, set it under Project Settings > Environment Variables
-3. Run the app:
-   `npm run dev`
+These are server-side only. Never add a `VITE_` prefix: that publishes the value to every visitor.
+
+## Where things are
+
+- `src/data/site.js`: page text, contact details, products, projects, team and FAQ
+- `src/components/`: one file per section; `hero/` is the 3D scene and `calculator/` the five calculators
+- `src/lib/solarEstimate.js`: calculator formulas and assumptions
+- `server/` and `api/`: chatbot and enquiry backend, shared by Vercel and the local server
+- `tools/renders/`: draws the illustrations in `public/solutions` and `public/system`
+- `originals/`: full-size source images, not used by the site
+
+Only publish prices, warranties, statistics or stock claims that the owner has confirmed.

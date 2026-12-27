@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { MotionConfig } from 'motion/react';
 import { trackSpotlight } from './lib/motion.js';
@@ -21,7 +21,9 @@ import { Team } from './components/Team.jsx';
 import { Faq } from './components/Faq.jsx';
 import { Contact } from './components/Contact.jsx';
 import { Footer } from './components/Footer.jsx';
-import Chatbot from './components/Chatbot.jsx';
+
+// Not needed for the first screen, so it loads just after it
+const Chatbot = lazy(() => import('./components/Chatbot.jsx'));
 
 export default function App() {
   // index.html applies the saved theme before first paint; start from whatever it set
@@ -74,7 +76,7 @@ export default function App() {
         <Contact service={service} setService={setService} />
       </main>
       <Footer onEnquire={setService} />
-      <Chatbot />
+      <Suspense fallback={null}><Chatbot /></Suspense>
     </MotionConfig>
   );
 }

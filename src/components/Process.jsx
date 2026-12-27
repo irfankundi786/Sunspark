@@ -1,7 +1,12 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 import { PROCESS } from '../data/site';
 import { ImageReveal, Reveal, Section, SectionHeading } from './ui/Reveal';
+
+const StartLink = () => (
+  <a href="#contact" className="btn-solar px-7 py-4">Book a consultation <ArrowRight className="w-5 h-5" aria-hidden="true" /></a>
+);
 
 export const Process = () => {
   const listRef = useRef(null);
@@ -21,6 +26,7 @@ export const Process = () => {
               className="w-full h-full object-cover"
             />
           </ImageReveal>
+          <Reveal delay={0.15} className="mt-8 max-lg:hidden"><StartLink /></Reveal>
         </div>
 
         <ol ref={listRef} className="relative">
@@ -39,6 +45,7 @@ export const Process = () => {
             </li>
           ))}
         </ol>
+        <div className="lg:hidden"><StartLink /></div>
       </div>
     </Section>
   );

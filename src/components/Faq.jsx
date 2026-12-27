@@ -1,12 +1,25 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
-import { FAQS } from '../data/site';
+import { MessageCircle, Phone, Plus } from 'lucide-react';
+import { FAQS, PHONES } from '../data/site';
+import { whatsappLink } from '../lib/contact';
 import { Reveal, Section, SectionHeading } from './ui/Reveal';
 
 export const Faq = () => (
   <Section id="faq" aria-labelledby="faq-heading" tone="soft" sheet>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 grid lg:grid-cols-[2fr_3fr] gap-10 lg:gap-20">
-      <SectionHeading id="faq-heading" title="Questions worth asking before you buy" className="lg:sticky lg:top-28 self-start" />
+      <div className="lg:sticky lg:top-28 self-start">
+        <SectionHeading id="faq-heading" title="Questions worth asking before you buy">
+          Not listed here? Ask us directly.
+        </SectionHeading>
+        <Reveal delay={0.1} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href={whatsappLink('Hi! I have a question about solar.')} target="_blank" rel="noopener noreferrer" className="btn-solar px-6 py-3">
+            <MessageCircle className="w-5 h-5" aria-hidden="true" /> Ask on WhatsApp
+          </a>
+          <a href={PHONES[0].href} className="inline-flex items-center gap-2 min-h-11 font-bold text-primary underline underline-offset-4">
+            <Phone className="w-5 h-5" aria-hidden="true" /> {PHONES[0].label}
+          </a>
+        </Reveal>
+      </div>
       <Reveal className="spots space-y-3">
         {FAQS.map(({ q, a }) => (
           <details key={q} className="faq-item panel spot group rounded-2xl px-5 sm:px-7">

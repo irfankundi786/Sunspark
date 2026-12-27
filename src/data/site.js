@@ -20,24 +20,28 @@ export const SOLUTIONS = [
     image: '/solutions/residential.webp',
     alt: 'Illustration of a house with solar panels raised on a steel frame above the roof',
     text: 'Rooftop systems for homes, sized from your electricity bill and the space you have. Add a battery if you need power during load shedding.',
+    send: ['Your latest electricity bill', 'A photo of the roof', 'What must stay on in a power cut'],
   },
   {
     name: 'Commercial Solar Solutions',
     image: '/solutions/commercial.webp',
     alt: 'Illustration of a commercial building with rows of solar panels across its roof',
     text: 'For shops, offices and factories. Most of your power is used in working hours, which is when solar produces the most.',
+    send: ['Your latest electricity bill', 'Working hours and main machines', 'A photo of the roof or yard'],
   },
   {
     name: 'Agricultural TubeWell Solar Systems',
     image: '/solutions/tubewell.webp',
     alt: 'Illustration of a solar-powered tube-well filling a water tank beside rows of crops',
     text: 'Pump during the day straight from the sun. Water stored in a tank or pond does the job a battery would otherwise do.',
+    send: ['Pump motor size, in HP or kW', 'Water depth and pipe size', 'Hours of pumping you need a day'],
   },
   {
     name: 'Solar Chaki Solutions',
     image: '/solutions/chaki.webp',
     alt: 'Illustration of a flour mill with grinding stones, an electric motor and solar panels on its roof',
     text: 'Solar power for flour mills. A chaki motor draws far more power to start than to run, so the system has to be sized for both.',
+    send: ['A photo of the motor nameplate', 'How the motor is started today', 'Milling hours on a normal day'],
   },
 ];
 

@@ -20,6 +20,8 @@ class PosterOnError extends Component {
 const Poster = ({ className, hidden, style }) => (
   <motion.img
     src="/hero/solar-house.webp"
+    srcSet="/hero/solar-house-1040.webp 1040w, /hero/solar-house.webp 1400w"
+    sizes="(max-width: 639px) 128vw, (max-width: 1023px) 100vw, 62vw"
     alt="Illustration of a modern house at sunset with solar panels on its roof, and an inverter and battery on the side wall"
     width="1400"
     height="1120"

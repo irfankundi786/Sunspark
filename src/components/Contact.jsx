@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Loader2, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, Loader2, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { EMAIL, OFFICES, PHONES, SOLUTIONS } from '../data/site';
 import { whatsappLink } from '../lib/contact';
 import { isValidPhone, submitLead } from '../lib/lead';
@@ -7,19 +7,6 @@ import { Reveal, Section, SectionHeading } from './ui/Reveal';
 
 const EMPTY = { name: '', phone: '', email: '', message: '', website: '' };
 const OPTIONS = [...SOLUTIONS.map((s) => s.name), 'Repair, maintenance or storage', 'Something else'];
-
-// Until RESEND_API_KEY and LEAD_TO_EMAIL are set on the server, the form keeps using the
-// site's existing Web3Forms inbox. This access key is a public form ID, not a secret.
-async function submitToWeb3Forms({ website, source, ...lead }) {
-  if (website) return;
-  const response = await fetch('https://api.web3forms.com/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ access_key: '2fb5f87e-516c-4f72-aca5-79ce9c0f432d', subject: `New solar enquiry: ${lead.name}`, ...lead }),
-  });
-  const data = await response.json();
-  if (!data.success) throw new Error('failed');
-}
 
 const fieldClass =
   'w-full p-4 bg-surface-container text-on-surface rounded-xl border-2 border-transparent focus:border-primary aria-invalid:border-danger';
@@ -37,6 +24,8 @@ export const Contact = ({ service, setService }) => {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState('idle');
   const [phoneError, setPhoneError] = useState(false);
+  const [sent, setSent] = useState(null);
+  const sentRef = useRef(null);
   const bind = (name) => ({
     id: `contact-${name}`,
     name,
@@ -52,21 +41,21 @@ export const Contact = ({ service, setService }) => {
       return;
     }
     setStatus('sending');
-    const lead = { ...form, service, source: 'contact' };
     try {
-      try {
-        await submitLead(lead);
-      } catch (error) {
-        if (error.message !== 'not_configured') throw error;
-        await submitToWeb3Forms(lead);
-      }
+      await submitLead({ ...form, service, source: 'contact' });
+      setSent({ name: form.name.trim(), service });
       setStatus('success');
       setForm(EMPTY);
       setService('');
-    } catch {
-      setStatus('error');
+    } catch (error) {
+      setStatus(error.message === 'rate_limited' ? 'limited' : 'error');
     }
   };
+
+  // The form is replaced by the thank-you panel, so move focus there too
+  useEffect(() => {
+    if (status === 'success') sentRef.current?.focus();
+  }, [status]);
 
   const whatsappHref = whatsappLink(
     `Hi! I am interested in ${service || 'SunSpark Solar Solution'}.${form.name ? ` My name is ${form.name}.` : ''}${form.message ? ` ${form.message}` : ''}`
@@ -107,6 +96,24 @@ export const Contact = ({ service, setService }) => {
         </div>
 
         <Reveal depth delay={0.1} className="spots">
+          {status === 'success' ? (
+            <div ref={sentRef} tabIndex={-1} role="status" className="contact-card spot p-8 sm:p-12 rounded-[2rem] text-on-surface outline-none">
+              <CheckCircle2 className="w-14 h-14 text-success" aria-hidden="true" />
+              <h3 className="mt-5 text-3xl font-bold tracking-tight">Thank you, {sent.name}. We have your enquiry.</h3>
+              <p className="mt-3 text-lg text-on-surface-variant leading-relaxed">
+                Our team will reply on the number you gave us. To save time, send a photo of your bill, roof or motor on WhatsApp now.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <a
+                  href={whatsappLink(`Hi! I am ${sent.name}. I just sent an enquiry on your website about ${sent.service}. Here are my photos.`)}
+                  target="_blank" rel="noopener noreferrer" className="btn-solar px-6 py-3.5"
+                >
+                  <MessageCircle className="w-5 h-5" aria-hidden="true" /> Send photos on WhatsApp
+                </a>
+                <button type="button" onClick={() => setStatus('idle')} className="min-h-11 px-4 font-bold text-primary underline underline-offset-4">Send another enquiry</button>
+              </div>
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="contact-card spot p-6 sm:p-9 rounded-[2rem] space-y-5">
             <div className="grid sm:grid-cols-2 gap-5">
               <Field id="contact-name" label="Your name">
@@ -147,14 +154,15 @@ export const Contact = ({ service, setService }) => {
             </button>
             <p className="text-sm text-on-surface-variant">Your details go to the SunSpark team so they can reply to you.</p>
             <div role="status">
-              {status === 'success' && <p className="font-bold text-success">Thank you. Your enquiry has been sent.</p>}
+              {status === 'limited' && <p className="font-semibold text-danger">You have sent several enquiries already. Please wait ten minutes, or call us.</p>}
               {status === 'error' && (
                 <p className="font-semibold text-danger">
-                  We could not send your enquiry. Please <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="underline">send it on WhatsApp</a> instead.
+                  We could not send your enquiry. Your details are still here, so you can try again or <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="underline">send it on WhatsApp</a>.
                 </p>
               )}
             </div>
           </form>
+          )}
         </Reveal>
       </div>
     </Section>

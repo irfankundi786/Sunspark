@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ChevronDown } from 'lucide-react';
 import { EASE } from '../lib/motion';
 import { TOOLS } from './calculator/tools';
 import { Reveal, Section, SectionHeading } from './ui/Reveal';
@@ -78,6 +78,14 @@ export const Calculator = () => {
                 <motion.div key={toolId} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.22 }} className="space-y-8">
                   <h3 className="text-2xl font-bold text-on-surface text-balance">{tool.intro}</h3>
                   <tool.Form s={state} set={set} />
+                  <details className="group/how border-t border-surface-container-high pt-2">
+                    <summary className="flex items-center justify-between gap-4 min-h-11 cursor-pointer list-none font-bold text-primary [&::-webkit-details-marker]:hidden">
+                      How this is worked out <ChevronDown className="w-5 h-5 transition-transform duration-300 group-open/how:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <ul className="mt-2 pl-5 list-disc space-y-2 text-on-surface-variant leading-relaxed">
+                      {tool.how.map((line) => <li key={line}>{line}</li>)}
+                    </ul>
+                  </details>
                 </motion.div>
               </AnimatePresence>
               {summary && (

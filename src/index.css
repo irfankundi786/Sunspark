@@ -101,7 +101,7 @@
     color: var(--color-on-surface);
     font-family: var(--font-sans);
   }
-  h1, h2 {
+  h1, h2, h3 {
     font-family: var(--font-display);
   }
   button:not(:disabled) {
@@ -296,7 +296,7 @@
     linear-gradient(180deg, #02060f, #071225 60%, #0d2040);
 }
 .hero-scrim {
-  background: linear-gradient(90deg, rgb(4 10 23 / 0.72), rgb(4 10 23 / 0.35) 34%, transparent 54%);
+  background: linear-gradient(90deg, rgb(4 10 23 / 0.86), rgb(4 10 23 / 0.74) 28%, transparent 52%);
 }
 .hero-sun {
   background: radial-gradient(circle, #fff3cf 0 9%, rgb(255 205 90 / 0.85) 12%, rgb(255 176 50 / 0.28) 32%, transparent 68%);
@@ -363,6 +363,8 @@ section:nth-of-type(even) > .aurora { scale: -1 1; }
   transition: opacity 0.3s ease, content-visibility 0.3s allow-discrete;
 }
 .faq-item[open]::details-content { opacity: 1; }
+.photo-in { animation: photo-in 0.35s ease-out; }
+@keyframes photo-in { from { opacity: 0; } }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
@@ -388,7 +390,7 @@ section:nth-of-type(even) > .aurora { scale: -1 1; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero-sun, .aurora, .flow-line, .logo-light, .sun-ride { animation: none; }
+  .hero-sun, .aurora, .flow-line, .logo-light, .sun-ride, .photo-in { animation: none; }
   .btn-solar, .btn-glass, .btn-solar::before, .team-card, .team-card img, .team-text { transition: none; }
   .btn-solar:hover, .btn-glass:hover, .btn-solar:hover::before { transform: none; }
   .btn-solar::before { display: none; }

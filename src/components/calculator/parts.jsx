@@ -5,7 +5,7 @@ import { EASE } from '../../lib/motion';
 import { whatsappLink } from '../../lib/contact';
 import { AnimatedNumber } from '../ui/Reveal';
 
-export const rs = (n) => `${Math.round(n).toLocaleString('en-US')} RS`;
+export const rs = (n) => `Rs. ${Math.round(n).toLocaleString('en-US')}`;
 export const number = (n, digits = 1) => n.toLocaleString('en-US', { maximumFractionDigits: digits });
 
 const inputClass = 'bg-surface-container text-on-surface rounded-xl border-2 border-transparent hover:border-outline-variant focus:border-primary font-semibold transition-colors';

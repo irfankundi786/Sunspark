@@ -8,7 +8,7 @@ import { Garden, House, Lighting, MoodContext } from './kit';
 const SHOTS = [
   { position: [10.5, 8.6, 12.5], target: [0.1, 2.2, 0], shift: 0.22, night: 0 },
   { position: [5.2, 9.3, 7.4], target: [-0.7, 5.2, 0], shift: 0.2, night: 0 },
-  { position: [10.9, 2.7, 3.9], target: [3.5, 1.55, 0.35], shift: 0.25, night: 0.35 },
+  { position: [11.6, 2.8, 1.9], target: [3.5, 1.6, 0.7], shift: 0.23, night: 0.35 },
   { position: [6.4, 3.4, 13.2], target: [-0.2, 2.7, 0], shift: 0.22, night: 1 },
 ];
 const FOV = 36;

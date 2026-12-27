@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
-import { OFFICES, SOLUTIONS, TEAM } from '../data/site';
+import { OFFICES, TEAM } from '../data/site';
 import { ImageReveal, Reveal, Section, SectionHeading } from './ui/Reveal';
 
 const SUN_PATH = 'M20 170C150 170 190 30 300 30S450 170 580 170';
@@ -90,24 +90,6 @@ export const About = () => (
                       <span className="flex items-center gap-1 font-bold text-on-surface">{label} <ArrowUpRight className="w-4 h-4 text-primary" aria-hidden="true" /></span>
                       <span className="block text-on-surface-variant">{address}</span>
                     </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
-
-        <Reveal depth className="md:col-span-2 lg:col-span-12">
-          <div className="panel spot rounded-[2rem] p-6 sm:p-9 grid lg:grid-cols-[4fr_7fr] gap-6 lg:gap-10 items-center">
-            <div>
-              <h3 className={`${tileTitle} text-on-surface`}>Homes, businesses, farms and mills</h3>
-              <p className="mt-3 text-lg text-on-surface-variant leading-relaxed">A house, a tube-well and a chaki need very different systems. We work on all of them.</p>
-            </div>
-            <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {SOLUTIONS.map(({ name, image }) => (
-                <li key={name}>
-                  <a href="#services" aria-label={name} className="group/kind block rounded-2xl p-2 hover:bg-surface-container transition-colors duration-300">
-                    <img src={image} alt="" width="1200" height="960" loading="lazy" className="w-full transition-transform duration-500 ease-out group-hover/kind:-translate-y-1.5 group-hover/kind:scale-105" />
                   </a>
                 </li>
               ))}

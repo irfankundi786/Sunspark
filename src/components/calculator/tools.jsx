@@ -26,6 +26,11 @@ export const TOOLS = [
     label: 'Savings',
     icon: PiggyBank,
     intro: 'What could solar take off your bill?',
+    how: [
+      'Your cost per unit is your bill divided by the units on it.',
+      `Units generated are the system size in kW × ${SUN_HOURS_PER_DAY} sun hours × ${SYSTEM_EFFICIENCY * 100}% × 30 days.`,
+      'The saving is the units solar covers, up to your own use, at your cost per unit.',
+    ],
     Form: ({ s, set }) => (
       <>
         <Slider id="calc-bill" label="Monthly bill" value={s.bill} display={rs(s.bill)} min={5000} max={200000} step={1000} onChange={(bill) => set({ bill })} />
@@ -47,7 +52,7 @@ export const TOOLS = [
             ['Savings per month', rs(r.monthlySavings)],
             ['Units generated per month', `${number(r.monthlyGeneration, 0)} kWh`],
             ['Share of your units covered', `${r.coverage}%`],
-            ['Your cost per unit', `${number(r.costPerUnit)} RS`],
+            ['Your cost per unit', `Rs. ${number(r.costPerUnit)}`],
           ]} />
         </Result>
       );
@@ -58,6 +63,11 @@ export const TOOLS = [
     label: 'System size',
     icon: SunMedium,
     intro: 'How big a system do your appliances need?',
+    how: [
+      'Daily use is quantity × watts × hours, added up for every appliance.',
+      `Solar size is daily use ÷ ${SUN_HOURS_PER_DAY} sun hours ÷ ${SYSTEM_EFFICIENCY * 100}%, rounded up to the next 0.5 kW.`,
+      'Panels are the solar size divided by the watts of one panel, rounded up.',
+    ],
     summary: (s) => {
       const use = applianceUse(s.appliances);
       return use.dailyKwh ? `${number(sizeSystem({ ...use, panelWatts: s.panelWatts }).systemKw)} kW system` : null;
@@ -95,6 +105,10 @@ export const TOOLS = [
     label: 'Running cost',
     icon: ReceiptText,
     intro: 'Which appliances make up your electricity expense?',
+    how: [
+      'Monthly cost is quantity × watts × hours × 30 days ÷ 1,000 × your cost per unit.',
+      'The bars show the six most expensive appliances.',
+    ],
     summary: (s) => {
       const costPerUnit = unitCost(s);
       const { items } = applianceUse(s.appliances);
@@ -102,7 +116,7 @@ export const TOOLS = [
     },
     Form: ({ s, set }) => (
       <>
-        <NumberField id="calc-rate" label="Your cost per unit" unit="RS" value={s.costPerUnit} onChange={(costPerUnit) => set({ costPerUnit })} placeholder={savingsOf(s) ? number(savingsOf(s).costPerUnit) : ''} hint="Divide your bill by the units on it. If you filled in the savings calculator, we use that figure." />
+        <NumberField id="calc-rate" label="Your cost per unit" unit="Rs." value={s.costPerUnit} onChange={(costPerUnit) => set({ costPerUnit })} placeholder={savingsOf(s) ? number(savingsOf(s).costPerUnit) : ''} hint="Divide your bill by the units on it. If you filled in the savings calculator, we use that figure." />
         <ApplianceList appliances={s.appliances} setAppliances={(appliances) => set({ appliances })} />
       </>
     ),
@@ -128,19 +142,24 @@ export const TOOLS = [
     label: 'Budget',
     icon: Wallet,
     intro: 'What will the whole project cost, and when does it pay back?',
+    how: [
+      'System cost is the size in watts × your quoted price per watt.',
+      'The battery and other costs are added to it.',
+      'Simple payback is the total divided by a year of savings.',
+    ],
     Form: ({ s, set }) => (
       <>
         <SystemSlider s={s} set={set} />
         <NumberField
-          id="calc-price" label="Quoted price per watt" unit="RS" value={s.pricePerWatt} onChange={(pricePerWatt) => set({ pricePerWatt })}
+          id="calc-price" label="Quoted price per watt" unit="Rs." value={s.pricePerWatt} onChange={(pricePerWatt) => set({ pricePerWatt })}
           hint={<>No quote yet? <a href={whatsappLink(`Hi! What is today's price per watt for a ${s.systemKw} kW solar system, and what does it include?`)} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-4">Ask for today's price</a>.</>}
         />
         <div className="grid sm:grid-cols-2 gap-5">
-          <NumberField id="calc-battery" label="Battery" optional unit="RS" value={s.batteryCost} onChange={(batteryCost) => set({ batteryCost })} />
-          <NumberField id="calc-other" label="Other costs" optional unit="RS" value={s.otherCost} onChange={(otherCost) => set({ otherCost })} />
+          <NumberField id="calc-battery" label="Battery" optional unit="Rs." value={s.batteryCost} onChange={(batteryCost) => set({ batteryCost })} />
+          <NumberField id="calc-other" label="Other costs" optional unit="Rs." value={s.otherCost} onChange={(otherCost) => set({ otherCost })} />
         </div>
         <NumberField
-          id="calc-saving" label="Monthly saving" optional unit="RS" value={s.monthlySaving} onChange={(monthlySaving) => set({ monthlySaving })}
+          id="calc-saving" label="Monthly saving" optional unit="Rs." value={s.monthlySaving} onChange={(monthlySaving) => set({ monthlySaving })}
           placeholder={savingsOf(s) ? number(savingsOf(s).monthlySavings, 0) : ''} hint="Used for payback. Filled from the savings calculator if you used it."
         />
       </>
@@ -168,6 +187,10 @@ export const TOOLS = [
     label: 'Battery backup',
     icon: BatteryCharging,
     intro: 'How long will a battery last in load shedding?',
+    how: [
+      `Usable energy is the battery size × ${USABLE_BATTERY * 100}%.`,
+      'Backup time is the usable energy divided by the load.',
+    ],
     Form: ({ s, set }) => (
       <>
         <Slider id="calc-kwh" label="Battery size" value={s.batteryKwh} display={`${number(s.batteryKwh)} kWh`} min={1} max={30} step={0.5} onChange={(batteryKwh) => set({ batteryKwh })} />

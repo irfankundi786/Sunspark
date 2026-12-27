@@ -6,7 +6,7 @@ import {
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import { Card, CardHeader, CardTitle } from "./ui/Card";
-import { SOLUTIONS } from "../data/site";
+import { FAQS, SOLUTIONS } from "../data/site";
 import { whatsappLink } from "../lib/contact";
 import { isValidPhone, submitLead } from "../lib/lead";
 
@@ -20,7 +20,7 @@ const greeting = {
 
 const ERROR_TEXT = {
   rate_limited: "You're sending messages quickly. Please wait a minute and try again, or message us on WhatsApp.",
-  default: "Sorry, I can't answer right now. Please message us on WhatsApp or call 0344-2441880."
+  default: "The AI assistant isn't available right now. Here are answers to common questions. For anything else, message us on WhatsApp or call 0344-2441880."
 };
 
 // The AI runs behind /api/chat, so no API key exists in this file or in the browser
@@ -34,6 +34,17 @@ async function askAssistant(history) {
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
   return data.reply;
+}
+
+/** The three unanswered FAQs that share the most words with the visitor's last typed question. */
+function closestFaqs(messages) {
+  const wordsOf = (text) => text.toLowerCase().match(/[a-z]{4,}/g) || [];
+  const asked = wordsOf([...messages].reverse().find((m) => m.role === "user" && !m.local)?.text || "");
+  const score = ({ q, a }) => {
+    const [title, body] = [wordsOf(q), wordsOf(a)];
+    return asked.reduce((sum, word) => sum + (title.includes(word) ? 2 : body.includes(word) ? 1 : 0), 0);
+  };
+  return FAQS.filter(({ q }) => !messages.some((m) => m.text === q)).sort((a, b) => score(b) - score(a)).slice(0, 3);
 }
 
 /** True while the reader is moving down the page, so the button can step aside on small screens. */
@@ -61,6 +72,8 @@ export default function Chatbot() {
   const [isLoading, setIsLoading] = useState(false);
   const [leadStep, setLeadStep] = useState("name");
   const [leadData, setLeadData] = useState({ name: "", phone: "", service: "" });
+  // Set when the AI cannot answer: the chat then offers the site's own FAQ answers
+  const [offline, setOffline] = useState(false);
   const scrollRef = useRef(null);
 
   // Auto-scroll logic
@@ -122,12 +135,17 @@ export default function Chatbot() {
       const history = [...messages, outgoing].filter((m) => !m.local).slice(-12);
       const reply = await askAssistant(history);
       setMessages(prev => [...prev, { role: "model", text: reply }]);
+      setOffline(false);
     } catch (error) {
+      setOffline(error.message !== "rate_limited");
       setMessages(prev => [...prev, { role: "model", local: true, text: ERROR_TEXT[error.message] || ERROR_TEXT.default }]);
     } finally {
       setIsLoading(false);
     }
   };
+
+  const answerFaq = ({ q, a }) =>
+    setMessages(prev => [...prev, { role: "user", local: true, text: q }, { role: "model", local: true, text: a.replace("The calculator above", "The calculator on this page") }]);
 
   const clearChat = () => {
     if (leadStep === "chat") {
@@ -212,8 +230,18 @@ export default function Chatbot() {
                   </button>
                 )}
 
+                {leadStep === "chat" && offline && !isLoading && (
+                  <div className="grid gap-2">
+                    {closestFaqs(messages).map((item) => (
+                      <button key={item.q} type="button" onClick={() => answerFaq(item)} className="min-h-11 px-4 py-2 text-left text-sm font-semibold rounded-xl border border-surface-container-highest hover:bg-surface-container transition-colors">
+                        {item.q}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {/* Choice Buttons */}
-                {leadStep === "chat" && !isLoading && (
+                {leadStep === "chat" && !offline && !isLoading && (
                   <div className="grid grid-cols-1 gap-3 pt-2">
                     <Button 
                       variant="outline" 

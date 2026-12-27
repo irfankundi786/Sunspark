@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check, MessageCircle } from 'lucide-react';
 import { SOLUTIONS } from '../data/site';
+import { whatsappLink } from '../lib/contact';
 import { useMediaQuery } from '../lib/motion';
 import { Reveal, Section, SectionHeading } from './ui/Reveal';
 
@@ -24,19 +25,28 @@ function ServiceCard({ solution, index, total, progress, stacked, onEnquire }) {
     <li ref={ref} className={stacked ? 'sticky' : ''} style={stacked ? { top: `calc(6.25rem + ${index * 1.1}rem)` } : undefined}>
       <motion.article
         style={{ background: SKIES[index], ...(stacked && { scale }) }}
-        className="spot group relative origin-top grid lg:grid-cols-[5fr_6fr] items-center rounded-[2rem] lg:rounded-[2.5rem] overflow-hidden ring-1 ring-white/15 lg:h-[min(34rem,calc(100svh-11rem))]"
+        className={`spot group relative origin-top grid lg:grid-cols-[5fr_6fr] items-center rounded-[2rem] lg:rounded-[2.5rem] overflow-hidden ring-1 ring-white/15 ${stacked ? 'lg:h-[min(36rem,calc(100svh-11rem))]' : 'lg:min-h-[34rem]'}`}
       >
-        <div className="relative z-10 p-6 pt-0 sm:p-10 sm:pt-0 lg:p-14 max-lg:order-2">
-          <h3 className="text-3xl lg:text-5xl font-extrabold tracking-tight leading-[1.08] text-balance">{solution.name}</h3>
-          <p className="mt-4 text-lg lg:text-xl text-white/90 leading-relaxed">{solution.text}</p>
-          <a
-            href="#contact"
-            onClick={() => onEnquire(solution.name)}
-            aria-label={`Ask about ${solution.name}`}
-            className="btn-glass mt-7 px-6 py-3.5"
-          >
-            Ask about this <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-          </a>
+        <div className="relative z-10 p-6 pt-0 sm:p-10 sm:pt-0 lg:p-12 lg:pr-0 max-lg:order-2">
+          <h3 className="text-3xl lg:text-[2.6rem] font-extrabold tracking-tight leading-[1.08] text-balance">{solution.name}</h3>
+          <p className="mt-3 text-lg text-white/90 leading-relaxed">{solution.text}</p>
+          <p className="mt-5 font-bold">For a faster quote, send us:</p>
+          <ul className="mt-2 space-y-1.5">
+            {solution.send.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 text-white/90"><Check className="w-5 h-5 mt-0.5 shrink-0 text-solar" aria-hidden="true" />{item}</li>
+            ))}
+          </ul>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="#contact" onClick={() => onEnquire(solution.name)} aria-label={`Get a quote: ${solution.name}`} className="btn-solar px-6 py-3 whitespace-nowrap max-sm:px-4 max-sm:flex-auto">
+              Get a quote <ArrowRight className="w-5 h-5" aria-hidden="true" />
+            </a>
+            <a
+              href={whatsappLink(`Hi! I am interested in ${solution.name}. I can share:\n${solution.send.map((item) => `- ${item}`).join('\n')}`)}
+              target="_blank" rel="noopener noreferrer" aria-label={`Send details on WhatsApp: ${solution.name}`} className="btn-glass px-6 py-3 whitespace-nowrap max-sm:px-4 max-sm:flex-auto"
+            >
+              <MessageCircle className="w-5 h-5" aria-hidden="true" /> WhatsApp
+            </a>
+          </div>
         </div>
         <motion.div style={stacked ? { y: drift } : undefined} className="lg:-ml-10">
           <img
@@ -52,7 +62,7 @@ function ServiceCard({ solution, index, total, progress, stacked, onEnquire }) {
 export const Services = ({ onEnquire }) => {
   const listRef = useRef(null);
   const reduced = useReducedMotion();
-  const roomy = useMediaQuery('(min-width: 1024px) and (min-height: 640px)');
+  const roomy = useMediaQuery('(min-width: 1024px) and (min-height: 740px)');
   const stacked = roomy && !reduced;
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start start', 'end end'] });
 

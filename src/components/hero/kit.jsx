@@ -103,23 +103,23 @@ export function PanelRow({ count = 4, tilt = 0.3, legs = 0.5, delay = 0, ...prop
   const rowWidth = count * (PANEL.width + PANEL.gap);
   const cells = useDisposable(() =>
     canvasTexture(384, 640, (ctx, w, h) => {
-      ctx.fillStyle = '#0a1c40';
+      ctx.fillStyle = '#060d1d';
       ctx.fillRect(0, 0, w, h);
       const cols = 6;
-      const rows = 10;
+      const rows = 20; // half-cut cells, as on current panels
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const shade = ctx.createLinearGradient((c * w) / cols, (r * h) / rows, ((c + 1) * w) / cols, ((r + 1) * h) / rows);
-          shade.addColorStop(0, '#1c468f');
-          shade.addColorStop(1, '#11306a');
+          shade.addColorStop(0, '#17315f');
+          shade.addColorStop(1, '#0c1e42');
           ctx.fillStyle = shade;
           ctx.fillRect((c * w) / cols + 2, (r * h) / rows + 2, w / cols - 4, h / rows - 4);
-          ctx.fillStyle = 'rgba(190,210,240,0.35)';
-          for (let b = 1; b < 4; b++) ctx.fillRect(((c + b / 4) * w) / cols, (r * h) / rows + 2, 1.5, h / rows - 4);
+          ctx.fillStyle = 'rgba(190,210,240,0.16)';
+          for (let b = 1; b < 6; b++) ctx.fillRect(((c + b / 6) * w) / cols, (r * h) / rows + 2, 1, h / rows - 4);
         }
       }
-      ctx.fillStyle = '#c3cede';
-      ctx.fillRect(0, h / 2 - 3, w, 6);
+      ctx.fillStyle = '#8f9db3';
+      ctx.fillRect(0, h / 2 - 2, w, 4);
     })
   );
   const streak = useDisposable(() => {
@@ -151,14 +151,14 @@ export function PanelRow({ count = 4, tilt = 0.3, legs = 0.5, delay = 0, ...prop
             <Box size={[PANEL.width, 0.05, PANEL.length]} color="#c9d1dc" roughness={0.35} metalness={0.7} />
             <mesh rotation-x={-Math.PI / 2} position-y={0.028}>
               <planeGeometry args={[PANEL.width - 0.05, PANEL.length - 0.05]} />
-              <meshPhysicalMaterial map={cells} roughness={0.42} metalness={0.3} clearcoat={1} clearcoatRoughness={0.08} envMapIntensity={1.1} />
+              <meshPhysicalMaterial map={cells} roughness={0.62} metalness={0.2} clearcoat={0.55} clearcoatRoughness={0.28} envMapIntensity={0.85} />
             </mesh>
           </group>
         );
       })}
       <mesh rotation-x={-Math.PI / 2} position-y={0.04}>
         <planeGeometry args={[rowWidth, PANEL.length]} />
-        <meshBasicMaterial map={streak} transparent opacity={0.38} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial map={streak} transparent opacity={0.24} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       {[-rowWidth / 2 + 0.4, 0, rowWidth / 2 - 0.4].map((x) => (
         <Box key={x} size={[0.05, legs, 0.05]} position={[x, -legs / 2 - 0.02, -PANEL.length / 2 + 0.2]} color="#8a94a3" metalness={0.6} roughness={0.4} />
@@ -167,8 +167,14 @@ export function PanelRow({ count = 4, tilt = 0.3, legs = 0.5, delay = 0, ...prop
   );
 }
 
-/** Thin conduit with small pulses travelling along it. */
-export function EnergyLine({ points, pulses, speed }) {
+const TRAIL = [1, 0.78, 0.58, 0.4, 0.25];
+
+/**
+ * Thin conduit with pulses of light travelling along it, each with a short tail.
+ * `night` says what happens after dark: 'rest' (panels make nothing) or 'reverse' (battery gives back).
+ */
+export function EnergyLine({ points, pulses, speed, night }) {
+  const mood = useContext(MoodContext);
   const curve = useMemo(() => {
     const path = new THREE.CurvePath();
     for (let i = 1; i < points.length; i++) {
@@ -176,7 +182,9 @@ export function EnergyLine({ points, pulses, speed }) {
     }
     return path;
   }, [points]);
+  const length = useMemo(() => curve.getLength(), [curve]);
   const refs = useRef([]);
+  const conduit = useRef();
   const halo = useDisposable(() =>
     canvasTexture(64, 64, (ctx, w) => {
       const g = ctx.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
@@ -189,33 +197,44 @@ export function EnergyLine({ points, pulses, speed }) {
   );
 
   useFrame(({ clock }) => {
-    refs.current.forEach((mesh, i) => {
+    const dark = mood.night;
+    const resting = night === 'rest' ? THREE.MathUtils.smoothstep(dark, 0.4, 0.7) : 0;
+    const reversed = night === 'reverse' && dark > 0.5;
+    // Pulses shrink away while the battery changes direction, so none of them jumps
+    const strength = night === 'reverse' ? Math.min(1, Math.abs(dark - 0.5) * 8) : 1 - resting;
+    conduit.current.color.set('#2a9d66').lerp(IDLE, resting);
+    refs.current.forEach((mesh, n) => {
       if (!mesh) return;
-      const t = (clock.elapsedTime * speed + i / pulses) % 1;
-      curve.getPointAt(t, mesh.position);
-      mesh.scale.setScalar(Math.min(1, Math.sin(t * Math.PI) * 4));
+      const bead = n % TRAIL.length;
+      const head = (clock.elapsedTime * speed + Math.floor(n / TRAIL.length) / pulses) % 1;
+      const t = Math.max(0, head - (bead * 0.055) / length);
+      curve.getPointAt(reversed ? 1 - t : t, mesh.position);
+      mesh.scale.setScalar(Math.max(0.0001, strength * TRAIL[bead] * Math.min(1, Math.sin(head * Math.PI) * 4)));
     });
   });
 
   return (
     <group>
       <mesh>
-        <tubeGeometry args={[curve, 160, 0.028, 6]} />
-        <meshBasicMaterial color="#2fae6d" toneMapped={false} />
+        <tubeGeometry args={[curve, 160, 0.021, 8]} />
+        <meshBasicMaterial ref={conduit} color="#2a9d66" toneMapped={false} />
       </mesh>
-      {Array.from({ length: pulses }, (_, i) => (
+      {Array.from({ length: pulses * TRAIL.length }, (_, i) => (
         <mesh key={i} ref={(el) => (refs.current[i] = el)}>
-          <sphereGeometry args={[0.06, 12, 12]} />
-          <meshBasicMaterial color="#d9ffe8" toneMapped={false} />
-          <sprite scale={0.62}>
-            <spriteMaterial map={halo} transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-          </sprite>
+          <sphereGeometry args={[0.045, 10, 10]} />
+          <meshBasicMaterial color={i % TRAIL.length ? '#8df5bd' : '#eafff2'} toneMapped={false} />
+          {i % TRAIL.length === 0 && (
+            <sprite scale={0.36}>
+              <spriteMaterial map={halo} transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+            </sprite>
+          )}
         </mesh>
       ))}
     </group>
   );
 }
 
+const IDLE = new THREE.Color('#33475a');
 const PANELS_TO_INVERTER = [
   [1.45, 5.5, 0.75], [1.83, 5.5, 0.75], [1.83, 2.84, 0.75], [3.82, 2.84, 0.75], [3.82, 2.5, 0.75], [3.6, 2.5, 0.75], [3.6, 1.95, 0.75],
 ];
@@ -223,7 +242,7 @@ const INVERTER_TO_BATTERY = [[3.6, 1.35, 0.75], [3.6, 1.0, 0.75]];
 const INVERTER_TO_HOUSE = [[3.6, 1.65, 0.95], [3.6, 1.65, 2.4], [3.05, 1.65, 2.4]];
 
 /** Canopy of small instanced leaves around a dark core: one draw call per tree. */
-export function Tree({ height = 2.6, leaves = 1500, ...props }) {
+export function Tree({ height = 2.6, leaves = 3200, ...props }) {
   const mesh = useRef();
   useLayoutEffect(() => {
     const random = seeded(Math.round(height * 1000) + 7);
@@ -238,7 +257,8 @@ export function Tree({ height = 2.6, leaves = 1500, ...props }) {
       const reach = r * (0.72 + random() * 0.4);
       item.position.set(bx + Math.cos(theta) * ring * reach, by + y * reach, bz + Math.sin(theta) * ring * reach).multiplyScalar(height);
       item.rotation.set(random() * 3, random() * 6, random() * 3);
-      item.scale.setScalar(height * (0.026 + random() * 0.026));
+      const leaf = height * (0.018 + random() * 0.018);
+      item.scale.set(leaf * 0.6, leaf, leaf);
       item.updateMatrix();
       mesh.current.setMatrixAt(i, item.matrix);
       mesh.current.setColorAt(i, color.setHSL(0.29 + random() * 0.05, 0.34 + random() * 0.14, 0.2 + (y + 1) * 0.07 + random() * 0.06));
@@ -328,16 +348,23 @@ export function House() {
       {/* Charcoal cladding behind the equipment, so it reads clearly against the wall */}
       <Box size={[0.06, 2.62, 1.75]} position={[3.53, 1.42, 0.75]} color="#2b3646" roughness={0.7} />
       <Box size={[0.2, 0.75, 0.6]} position={[3.63, 1.65, 0.75]} color="#fafafa" roughness={0.35} />
-      <Box size={[0.02, 0.2, 0.3]} position={[3.72, 1.78, 0.75]} cast={false}>
-        <meshStandardMaterial color="#0c1a2c" emissive="#35c27a" emissiveIntensity={0.7} roughness={0.3} />
-      </Box>
+      <Box size={[0.03, 0.26, 0.34]} position={[3.735, 1.79, 0.75]} color="#101a28" roughness={0.25} cast={false} />
+      <Box size={[0.02, 0.05, 0.2]} position={[3.75, 1.84, 0.75]} cast={false}><meshBasicMaterial color="#5fe3a1" toneMapped={false} /></Box>
+      <Box size={[0.02, 0.02, 0.13]} position={[3.75, 1.75, 0.715]} cast={false}><meshBasicMaterial color="#3c8f6b" toneMapped={false} /></Box>
+      {[0, 1, 2, 3].map((i) => (
+        <Box key={i} size={[0.02, 0.014, 0.4]} position={[3.732, 1.5 - i * 0.045, 0.75]} color="#aab2bd" cast={false} />
+      ))}
       <Box size={[0.34, 0.8, 0.95]} position={[3.68, 0.58, 0.75]} color="#e8ecf1" roughness={0.35} />
-      <Box size={[0.02, 0.04, 0.6]} position={[3.86, 0.82, 0.75]} cast={false}>
-        <meshBasicMaterial color="#35c27a" toneMapped={false} />
-      </Box>
+      {/* Charge level */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Box key={i} size={[0.02, 0.05, 0.09]} position={[3.86, 0.8, 1.01 - i * 0.13]} cast={false}>
+          <meshBasicMaterial color={i < 4 ? '#35c27a' : '#94a3b3'} toneMapped={false} />
+        </Box>
+      ))}
+      <Box size={[0.02, 0.012, 0.95]} position={[3.846, 0.66, 0.75]} color="#b7c0cb" cast={false} />
 
-      <EnergyLine points={PANELS_TO_INVERTER} pulses={4} speed={0.09} />
-      <EnergyLine points={INVERTER_TO_BATTERY} pulses={1} speed={0.35} />
+      <EnergyLine points={PANELS_TO_INVERTER} pulses={4} speed={0.09} night="rest" />
+      <EnergyLine points={INVERTER_TO_BATTERY} pulses={1} speed={0.35} night="reverse" />
       <EnergyLine points={INVERTER_TO_HOUSE} pulses={2} speed={0.22} />
     </group>
   );
