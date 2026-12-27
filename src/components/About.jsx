@@ -1,146 +1,120 @@
-import React, { useEffect, useRef } from 'react';
-import { motion, useInView, animate } from 'motion/react';
-import { CheckCircle2, ArrowRightCircle } from 'lucide-react';
+import React from 'react';
+import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
+import { OFFICES, SOLUTIONS, TEAM } from '../data/site';
+import { ImageReveal, Reveal, Section, SectionHeading } from './ui/Reveal';
 
-// We moved the Counter here since it belongs to this section!
-function Counter({ value, duration = 2, suffix = "" }) {
-  const nodeRef = useRef(null);
-  const isInView = useInView(nodeRef, { once: true, margin: "-50px" });
+const SUN_PATH = 'M20 170C150 170 190 30 300 30S450 170 580 170';
 
-  useEffect(() => {
-    if (isInView && nodeRef.current) {
-      const node = nodeRef.current;
-      const controls = animate(0, value, {
-        duration: duration,
-        onUpdate(v) {
-          node.textContent = Math.round(v).toLocaleString() + suffix;
-        },
-      });
-      return () => controls.stop();
-    }
-  }, [isInView, value, suffix, duration]);
+/** A sunny day in one picture: solar output against what a home uses. Illustrative, so it has no figures. */
+const SolarDay = () => (
+  <figure className="mt-auto pt-6">
+    <svg viewBox="0 0 600 190" className="w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="day" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffc42e" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ffc42e" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${SUN_PATH}Z`} fill="url(#day)" />
+      <path d={SUN_PATH} fill="none" stroke="#ffc42e" strokeWidth="3" />
+      <path d="M20 128C80 96 110 112 160 132S290 124 350 128 440 58 500 62 560 104 580 118" fill="none" stroke="#5cb8f2" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
+      <g className="sun-ride ambient" style={{ offsetPath: `path("${SUN_PATH}")` }}>
+        <circle r="24" fill="#ffc42e" opacity="0.25" />
+        <circle r="11" fill="#ffd569" />
+      </g>
+    </svg>
+    <figcaption className="flex flex-wrap gap-x-6 gap-y-1 text-white/80">
+      <span className="flex items-center gap-2"><span className="w-5 h-1 rounded-full bg-solar" aria-hidden="true" />Solar through the day</span>
+      <span className="flex items-center gap-2"><span className="w-5 border-t-3 border-dotted border-[#5cb8f2]" aria-hidden="true" />What a home uses</span>
+    </figcaption>
+  </figure>
+);
 
-  return <span ref={nodeRef}>0{suffix}</span>;
-}
+const tileTitle = 'text-2xl sm:text-3xl font-bold tracking-tight text-balance';
 
-export const About = () => {
-  const standards = [
-    { title: "Tier 1 Monocrystalline Technology", desc: "We utilize only the highest-rated panels to ensure maximum energy yield and long-term durability in the Pakistani climate." },
-    { title: "Certified Architectural Integration", desc: "Our designs prioritize aesthetic harmony, ensuring that solar arrays complement the architectural integrity of your property." },
-    { title: "Proprietary AI-Driven Power Management", desc: "We provide advanced software that uses artificial intelligence to optimize power distribution and maximize your savings in real-time." },
-    { title: "Net Metering Expertise", desc: "Full end-to-end support for government-backed net metering applications to turn your excess energy into credit." },
-    { title: "24/7 Remote Monitoring", desc: "Constant surveillance of your system’s performance to ensure 100% uptime and immediate maintenance response." }
-  ];
+export const About = () => (
+  <Section id="about" aria-labelledby="about-heading" tone="light" sheet>
+    <div className="max-w-7xl mx-auto px-4 sm:px-8">
+      <SectionHeading id="about-heading" title="Solar planned around how you use power" className="mb-12 md:mb-16">
+        SunSpark Solar Solution supplies and installs solar systems in Pakistan, from a single rooftop to a working farm.
+      </SectionHeading>
 
-  return (
-    <motion.section 
-      id="about"
-      aria-labelledby="about-heading"
-      initial={{ opacity: 0, x: -50 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.8 }}
-      className="py-16 md:py-32 bg-surface-container-low overflow-hidden rounded-[2rem] md:rounded-[4rem] my-10 md:my-20 shadow-2xl shadow-surface-container border border-surface-container/30"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 items-start">
-          
-          {/* Left Column: Image and Counter */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="relative flex flex-col lg:sticky lg:top-32"
-          >
-            <span className="text-primary font-bold tracking-widest uppercase text-sm mb-4 block">About SunSpark Solar Solutions</span>
-            <h2 id="about-heading" className="text-4xl font-black tracking-tight mb-8 text-on-surface uppercase leading-tight">
-              About SunSpark Solar Solutions
-            </h2>
-            
-            <div className="relative mb-10">
-              <div className="relative z-10 rounded-[3rem] overflow-hidden aspect-video shadow-2xl">
-                <img 
-                  className="w-full h-full object-cover" 
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjrOwoH9lw7s89hNA6Q4rqdmrK30CzDQGcw7koNGassuyvkILpUBS1Z6JznZVCZQknxlM1oxrVr-aQqlnfOQ6mVwcfSiTZotT3z4hIiQyuRX45YsiqBX4dk8wRSUI5j4Je9L6Z5L39n_8KlzoRUI-993rZx8X074_XPvruhaisNakyQY1ZTcwx7mrQ01Rsn9oT4eVA9WwjYPMljiqa0-sb-KwHc1xYRTmSzQyXe_DwgzVSWqq2Z9LJV_TQWimxFIv6UzN9rdlIyjMs" 
-                  alt="Solar engineer inspecting a kinetic solar array in a field"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <div className="absolute -bottom-6 -right-6 w-48 h-48 bg-primary-container rounded-3xl -z-10 animate-pulse opacity-20" aria-hidden="true" />
-              
-              <motion.div 
-                initial={{ x: -20, opacity: 0 }}
-                whileInView={{ x: 0, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.5 }}
-                className="absolute -bottom-4 -left-4 md:-bottom-6 md:-left-6 p-4 md:p-6 glass-header rounded-2xl shadow-xl z-20"
-              >
-                <p className="text-2xl md:text-3xl font-black text-primary">
-                  <Counter value={15} suffix="+" />
-                </p>
-                <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Years of Innovation</p>
-              </motion.div>
-            </div>
+      <div className="spots grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
+        <figure className="spot group md:row-span-2 lg:col-span-5 relative min-h-[34rem] rounded-[2rem] overflow-hidden bg-navy-900">
+          <ImageReveal className="absolute inset-0">
+            <img
+              src="/team/ceo-banner.webp" width="768" height="1280" loading="lazy"
+              alt={`${TEAM[0].name}, CEO of SunSpark, standing beside the company banner`}
+              className="w-full h-full object-cover object-top transition-transform duration-1000 ease-out group-hover:scale-[1.04]"
+            />
+          </ImageReveal>
+          <figcaption className="absolute inset-x-0 bottom-0 p-6 sm:p-8 pt-28 bg-linear-to-t from-navy-950 via-navy-950/85 to-transparent text-white">
+            <span className="block font-display text-3xl font-bold">{TEAM[0].name}</span>
+            <span className="block mt-1 text-lg text-white/85">{TEAM[0].role}</span>
+          </figcaption>
+        </figure>
 
-            <div className="mt-auto">
-              <button className="px-10 py-4 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/30 hover:scale-105 transition-all flex items-center gap-2">
-                Discover Our Mission <ArrowRightCircle className="w-5 h-5" />
-              </button>
-            </div>
-          </motion.div>
+        <Reveal depth className="lg:col-span-7">
+          <div className="answer spot on-navy h-full rounded-[2rem] p-6 sm:p-9 flex flex-col text-white">
+            <h3 className={tileTitle}>Sized from real numbers</h3>
+            <p className="mt-3 text-lg text-white/80 leading-relaxed max-w-lg">We start with your bill, your appliances or motor, and the space you have.</p>
+            <SolarDay />
+          </div>
+        </Reveal>
 
-          {/* Right Column: Text and Standards List */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="pt-12"
-          >
-            <div className="space-y-6 mb-12 border-l-4 border-primary/20 pl-6">
-              <p className="text-lg text-on-surface-variant leading-relaxed">
-                SunSpark Solar Solutions is recognized as one of the premier solar solution providers in Pakistan, powered by an elite team of electrical engineers and certified PV installation specialists.
-              </p>
-              <p className="text-lg text-on-surface-variant leading-relaxed">
-                We go beyond simple installation; our dedicated Energy Technology experts work alongside seasoned financial consultants to provide integrated technical and financial feasibility studies. This ensures every project is not only viable but optimized for maximum ROI.
-              </p>
-              <p className="text-lg text-on-surface-variant leading-relaxed font-bold text-on-surface">
-                With SunSpark, you receive tailored, reliable advice designed to match your specific energy requirements with the most efficient solar technology available.
-              </p>
-            </div>
-            
-            <div className="bg-surface-container-lowest p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] shadow-xl shadow-surface-container border border-surface-container">
-              <h3 className="text-lg md:text-xl font-bold text-on-surface mb-6 md:mb-8 uppercase tracking-tight flex items-center gap-3">
-                <div className="w-8 h-1 bg-primary rounded-full" />
-                Our Industry-Leading Standards
-              </h3>
-              
-              <ul className="space-y-8">
-                {standards.map((item, i) => (
-                  <motion.li 
-                    key={i} 
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 + (i * 0.1) }}
-                    className="flex items-start gap-5 group"
+        <Reveal depth delay={0.08} className="lg:col-span-3">
+          <a href="#projects" className="spot group relative block h-full min-h-72 rounded-[2rem] overflow-hidden bg-navy-900 text-white">
+            <img
+              src="/projects/photos/2b.webp" width="540" height="384" loading="lazy" alt="Technician wiring solar panels on a rooftop"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.07]"
+            />
+            <span className="absolute inset-x-0 bottom-0 p-6 pt-20 bg-linear-to-t from-navy-950 to-transparent text-xl font-bold flex items-center justify-between gap-3">
+              See our work <ArrowRight className="w-5 h-5 text-solar transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+            </span>
+          </a>
+        </Reveal>
+
+        <Reveal depth delay={0.16} className="lg:col-span-4 max-lg:md:col-span-2">
+          <div className="panel spot h-full rounded-[2rem] p-6 sm:p-8">
+            <h3 className={`${tileTitle} text-on-surface`}>People you can visit</h3>
+            <ul className="mt-6 relative space-y-6">
+              <span className="absolute left-5 top-8 bottom-10 border-l-2 border-dotted border-outline-variant" aria-hidden="true" />
+              {OFFICES.map(({ label, address }) => (
+                <li key={label} className="relative">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, Pakistan`)}`} target="_blank" rel="noopener noreferrer"
+                    className="group/office flex gap-4"
                   >
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                      <CheckCircle2 className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <span className="font-bold block text-on-surface text-lg mb-1">{item.title}</span>
-                      <span className="text-sm text-on-surface-variant leading-relaxed">{item.desc}</span>
-                    </div>
-                  </motion.li>
-                ))}
-              </ul>
+                    <span className="w-10 h-10 shrink-0 rounded-full bg-solar text-navy-900 flex items-center justify-center transition-transform duration-300 group-hover/office:scale-110"><MapPin className="w-5 h-5" aria-hidden="true" /></span>
+                    <span>
+                      <span className="flex items-center gap-1 font-bold text-on-surface">{label} <ArrowUpRight className="w-4 h-4 text-primary" aria-hidden="true" /></span>
+                      <span className="block text-on-surface-variant">{address}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+
+        <Reveal depth className="md:col-span-2 lg:col-span-12">
+          <div className="panel spot rounded-[2rem] p-6 sm:p-9 grid lg:grid-cols-[4fr_7fr] gap-6 lg:gap-10 items-center">
+            <div>
+              <h3 className={`${tileTitle} text-on-surface`}>Homes, businesses, farms and mills</h3>
+              <p className="mt-3 text-lg text-on-surface-variant leading-relaxed">A house, a tube-well and a chaki need very different systems. We work on all of them.</p>
             </div>
-          </motion.div>
-          
-        </div>
+            <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {SOLUTIONS.map(({ name, image }) => (
+                <li key={name}>
+                  <a href="#services" aria-label={name} className="group/kind block rounded-2xl p-2 hover:bg-surface-container transition-colors duration-300">
+                    <img src={image} alt="" width="1200" height="960" loading="lazy" className="w-full transition-transform duration-500 ease-out group-hover/kind:-translate-y-1.5 group-hover/kind:scale-105" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
       </div>
-    </motion.section>
-  );
-};
+    </div>
+  </Section>
+);

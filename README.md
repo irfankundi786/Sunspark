@@ -15,6 +15,6 @@ View your app in AI Studio: https://ai.studio/apps/aeb9cd21-f978-4bd7-bb50-a0d41
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`. It is used only by the server (`api/chat.js`). Never add a `VITE_` prefix, because that publishes the key to the browser. On Vercel, set it under Project Settings > Environment Variables
 3. Run the app:
    `npm run dev`

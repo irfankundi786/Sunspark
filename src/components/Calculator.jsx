@@ -1,99 +1,102 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Calculator as CalculatorIcon } from 'lucide-react'; // Notice the alias here!
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowDown } from 'lucide-react';
+import { EASE } from '../lib/motion';
+import { TOOLS } from './calculator/tools';
+import { Reveal, Section, SectionHeading } from './ui/Reveal';
+
+const START = {
+  bill: 15000, units: '', systemKw: 5,
+  panelWatts: 550,
+  costPerUnit: '',
+  pricePerWatt: '', batteryCost: '', otherCost: '', monthlySaving: '',
+  batteryKwh: 5, loadWatts: 500,
+  appliances: [
+    { name: 'Ceiling fan', qty: 4, watts: 75, hours: 12 },
+    { name: 'LED light', qty: 8, watts: 12, hours: 6 },
+    { name: 'Refrigerator', qty: 1, watts: 150, hours: 10 },
+    { name: 'Air conditioner', qty: 0, watts: 1500, hours: 6 },
+    { name: 'Television', qty: 1, watts: 100, hours: 5 },
+    { name: 'Water pump', qty: 0, watts: 750, hours: 1 },
+    { name: 'Washing machine', qty: 0, watts: 500, hours: 1 },
+    { name: 'Iron', qty: 0, watts: 1000, hours: 0.5 },
+  ],
+};
 
 export const Calculator = () => {
-  const [bill, setBill] = useState(15000);
-  const [roofSize, setRoofSize] = useState(1000);
-  const [location, setLocation] = useState('California');
-  const [results, setResults] = useState(null);
+  const [state, setState] = useState(START);
+  const [toolId, setToolId] = useState(TOOLS[0].id);
+  const tabsRef = useRef(null);
+  const set = (patch) => setState((current) => ({ ...current, ...patch }));
+  const tool = TOOLS.find(({ id }) => id === toolId);
+  const answerRef = useRef(null);
+  const summary = tool.summary?.(state);
 
-  const calculateSavings = () => {
-    const annualConsumption = bill * 12 * 8;
-    const solarPotential = roofSize * 15;
-    const actualGeneration = Math.min(annualConsumption, solarPotential);
-    const annualSavings = actualGeneration * 0.15;
-    const payback = 5.2;
-    const co2Offset = actualGeneration * 0.0007;
-
-    setResults({
-      savings: Math.round(annualSavings),
-      payback: payback,
-      co2: Number(co2Offset.toFixed(1))
-    });
+  const open = (id) => {
+    setToolId(id);
+    const tab = tabsRef.current.querySelector(`#tab-${id}`);
+    tab.focus({ preventScroll: true });
+    // Slide the tab into view on phones, and bring the top of the tool back if it has scrolled away
+    tab.scrollIntoView({ block: 'nearest', inline: 'center' });
+  };
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const index = TOOLS.findIndex(({ id }) => id === toolId);
+    open(TOOLS[(index + step + TOOLS.length) % TOOLS.length].id);
   };
 
   return (
-    <motion.section 
-      initial={{ opacity: 0, y: 50 }} 
-      whileInView={{ opacity: 1, y: 0 }} 
-      viewport={{ once: true, margin: "-100px" }} 
-      className="py-16 md:py-32 bg-surface-container-low rounded-[2rem] md:rounded-[4rem] my-10 md:my-20 shadow-xl border border-surface-container mx-4 md:mx-8"
-    >
+    <Section id="calculator" aria-labelledby="calculator-heading" tone="light" sheet>
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          <div>
-            <span className="text-primary font-bold tracking-widest uppercase text-sm mb-4 block">Savings Estimator</span>
-            <h2 className="text-3xl md:text-5xl font-black tracking-tight mb-6 md:mb-8 leading-tight uppercase">
-              HOW MUCH CAN YOU SAVE WITH <span className="text-primary">SUNSPARK?</span>
-            </h2>
-            <div className="space-y-6 bg-surface-container-lowest p-6 md:p-8 rounded-[2rem] md:rounded-3xl shadow-xl border border-outline-variant/10">
-              <div>
-                <label className="block text-sm font-bold text-on-surface-variant mb-2 uppercase tracking-wide">Monthly Bill (RS)</label>
-                <input 
-                  type="range" 
-                  min="5000" 
-                  max="100000" 
-                  step="500" 
-                  value={bill} 
-                  onChange={(e) => setBill(Number(e.target.value))} 
-                  className="w-full h-2 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary" 
-                />
-                <div className="flex justify-between mt-2 font-bold text-primary">
-                  <span>5,000 RS</span>
-                  <span className="text-2xl">{bill.toLocaleString()} RS</span>
-                  <span>100,000 RS</span>
-                </div>
-              </div>
-              <button 
-                onClick={calculateSavings} 
-                className="w-full py-5 bg-primary text-white font-black rounded-xl shadow-lg hover:opacity-90 transition-all flex items-center justify-center gap-3"
-              >
-                {/* We use CalculatorIcon here instead of Calculator */}
-                <CalculatorIcon className="w-6 h-6" /> Calculate My Savings
-              </button>
+        <SectionHeading id="calculator-heading" title="Work out the numbers yourself" className="mb-10 md:mb-12">
+          Five quick calculators for your savings, system size, expenses, budget and backup. They share your answers, so you only enter things once.
+        </SectionHeading>
+
+        <Reveal className="spots">
+          <div ref={tabsRef} role="tablist" aria-label="Calculators" onKeyDown={onKeyDown} className="no-scrollbar scroll-mt-24 flex lg:grid lg:grid-cols-5 gap-2 sm:gap-3 overflow-x-auto max-sm:-mx-4 max-sm:px-4 py-1">
+            {TOOLS.map(({ id, label, icon: Icon }) => {
+              const selected = id === toolId;
+              return (
+                <button
+                  key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={selected} aria-controls="calculator-panel" tabIndex={selected ? 0 : -1}
+                  onClick={() => open(id)}
+                  className={`panel spot shrink-0 flex items-center gap-2.5 min-h-14 px-5 rounded-2xl font-bold whitespace-nowrap transition-colors duration-300 ${selected ? 'text-navy-900' : 'text-on-surface'}`}
+                >
+                  {selected && <motion.span layoutId="calculator-tab" className="absolute -inset-px rounded-2xl bg-solar" transition={{ duration: 0.45, ease: EASE }} />}
+                  <Icon className={`relative w-5 h-5 ${selected ? '' : 'text-primary'}`} aria-hidden="true" />
+                  <span className="relative">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div id="calculator-panel" role="tabpanel" aria-labelledby={`tab-${toolId}`} className="mt-4 sm:mt-5 grid lg:grid-cols-2 gap-4 sm:gap-5 items-start">
+            <div className="panel spot rounded-[2rem] p-5 sm:p-9">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={toolId} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.22 }} className="space-y-8">
+                  <h3 className="text-2xl font-bold text-on-surface text-balance">{tool.intro}</h3>
+                  <tool.Form s={state} set={set} />
+                </motion.div>
+              </AnimatePresence>
+              {summary && (
+                <button
+                  type="button" onClick={() => answerRef.current.scrollIntoView({ block: 'start' })}
+                  className="lg:hidden sticky bottom-6 z-10 mt-6 min-h-14 max-w-[calc(100%-3.5rem)] px-5 rounded-2xl bg-navy-900 dark:bg-navy-700 text-white font-bold flex items-center gap-2.5 shadow-[0_12px_30px_-8px_rgb(2_8_20/0.7)] ring-1 ring-white/20"
+                >
+                  {summary} <ArrowDown className="w-4 h-4 text-solar" aria-hidden="true" /><span className="sr-only">See the full result</span>
+                </button>
+              )}
+            </div>
+            <div ref={answerRef} aria-live="polite" className="scroll-mt-24 on-navy answer spot lg:sticky lg:top-24 text-white rounded-[2rem] p-6 sm:p-10 flex flex-col justify-center min-h-80 lg:min-h-[30rem]">
+              <motion.div key={toolId} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+                <tool.Answer s={state} set={set} open={open} />
+              </motion.div>
             </div>
           </div>
-          <div className="relative">
-            <AnimatePresence mode="wait">
-              {results ? (
-                <motion.div key="results" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="grid grid-cols-1 gap-6">
-                  <div className="bg-primary text-white p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] shadow-2xl relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl" />
-                    <span className="text-xs md:text-sm font-bold uppercase tracking-widest opacity-80 mb-2 block">Annual Savings</span>
-                    <h3 className="text-4xl md:text-6xl font-black mb-4">{results.savings.toLocaleString()} RS</h3>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-                    <div className="bg-surface-container-lowest p-6 md:p-8 rounded-2xl md:rounded-3xl shadow-xl border border-outline-variant/10">
-                      <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-2 block">Payback Period</span>
-                      <h4 className="text-2xl md:text-3xl font-black text-on-surface">{results.payback} Years</h4>
-                    </div>
-                    <div className="bg-surface-container-lowest p-6 md:p-8 rounded-2xl md:rounded-3xl shadow-xl border border-outline-variant/10">
-                      <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-2 block">CO2 Offset</span>
-                      <h4 className="text-2xl md:text-3xl font-black text-on-surface">{results.co2} Tons/Yr</h4>
-                    </div>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div key="placeholder" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="aspect-square bg-surface-container rounded-[3rem] border-4 border-dashed border-outline-variant/30 flex flex-col items-center justify-center text-center p-12">
-                  <CalculatorIcon className="w-12 h-12 text-on-surface-variant opacity-30 mb-8" />
-                  <h3 className="text-2xl font-bold text-on-surface-variant mb-4">Ready to Calculate?</h3>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+        </Reveal>
       </div>
-    </motion.section>
+    </Section>
   );
 };
