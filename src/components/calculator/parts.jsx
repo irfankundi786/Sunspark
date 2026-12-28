@@ -1,11 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Minus, Plus } from 'lucide-react';
+import { MessageCircle, Minus, Plus } from 'lucide-react';
 import { EASE } from '../../lib/motion';
 import { whatsappLink } from '../../lib/contact';
+import { t } from '../../lib/i18n';
 import { AnimatedNumber } from '../ui/Reveal';
 
-export const rs = (n) => `Rs. ${Math.round(n).toLocaleString('en-US')}`;
+export const rs = (n) => t('Rs. {n}', { n: Math.round(n).toLocaleString('en-US') });
 export const number = (n, digits = 1) => n.toLocaleString('en-US', { maximumFractionDigits: digits });
 
 const inputClass = 'bg-surface-container text-on-surface rounded-xl border-2 border-transparent hover:border-outline-variant focus:border-primary font-semibold transition-colors';
@@ -17,7 +18,7 @@ export const Slider = ({ id, label, value, display, min, max, step, onChange }) 
       <output htmlFor={id} className="font-display text-2xl font-bold text-primary whitespace-nowrap">{display}</output>
     </div>
     <input
-      id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={display}
+      dir="ltr" id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={display}
       onChange={(e) => onChange(Number(e.target.value))}
       className="slider" style={{ '--fill': `${((value - min) / (max - min)) * 100}%` }}
     />
@@ -27,15 +28,15 @@ export const Slider = ({ id, label, value, display, min, max, step, onChange }) 
 export const NumberField = ({ id, label, optional, hint, value, onChange, unit, placeholder }) => (
   <div>
     <label htmlFor={id} className="block font-semibold text-on-surface mb-2">
-      {label}{optional && <span className="font-normal text-on-surface-variant"> (optional)</span>}
+      {label}{optional && <span className="font-normal text-on-surface-variant"> ({t('optional')})</span>}
     </label>
     <div className="relative">
       <input
         id={id} type="number" inputMode="decimal" min="0" value={value} placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)} aria-describedby={hint ? `${id}-hint` : undefined}
-        className={`${inputClass} w-full p-4 ${unit ? 'pr-20' : ''} placeholder:text-on-surface-variant placeholder:font-normal`}
+        className={`${inputClass} w-full p-4 ${unit ? 'pe-20' : ''} placeholder:text-on-surface-variant placeholder:font-normal`}
       />
-      {unit && <span className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">{unit}</span>}
+      {unit && <span className="absolute end-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">{unit}</span>}
     </div>
     {hint && <p id={`${id}-hint`} className="mt-2 text-sm text-on-surface-variant">{hint}</p>}
   </div>
@@ -49,23 +50,23 @@ export const ApplianceList = ({ appliances, setAppliances }) => {
   const clamp = (value, max) => Math.min(max, Math.max(0, Number(value) || 0));
   return (
     <fieldset>
-      <legend className="font-semibold text-on-surface">What do you run?</legend>
-      <p className="mt-1 mb-3 text-sm text-on-surface-variant">Watts and hours are starting points. Change them to match your own appliances.</p>
+      <legend className="font-semibold text-on-surface">{t('What do you run?')}</legend>
+      <p className="mt-1 mb-3 text-sm text-on-surface-variant">{t('Watts and hours are starting points. Change them to match your own appliances.')}</p>
       <ul className="divide-y divide-surface-container-high">
         {appliances.map(({ name, qty, watts, hours }, i) => (
           <li key={name} className="py-3 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] items-center gap-x-4 gap-y-2">
-            <span className={`font-medium transition-colors ${qty ? 'text-on-surface' : 'text-on-surface-variant'}`}>{name}</span>
+            <span className={`font-medium transition-colors ${qty ? 'text-on-surface' : 'text-on-surface-variant'}`}>{t(name)}</span>
             <span className="flex items-center gap-1.5">
-              <button type="button" className={stepper} disabled={!qty} onClick={() => update(i, { qty: qty - 1 })} aria-label={`Fewer: ${name}`}><Minus className="w-4 h-4" /></button>
-              <output className="w-8 text-center font-bold text-on-surface" aria-label={`${name}: quantity`}>{qty}</output>
-              <button type="button" className={stepper} disabled={qty >= 50} onClick={() => update(i, { qty: qty + 1 })} aria-label={`More: ${name}`}><Plus className="w-4 h-4" /></button>
+              <button type="button" className={stepper} disabled={!qty} onClick={() => update(i, { qty: qty - 1 })} aria-label={t('Fewer: {name}', { name: t(name) })}><Minus className="w-4 h-4" /></button>
+              <output className="w-8 text-center font-bold text-on-surface" aria-label={t('{name}: quantity', { name: t(name) })}>{qty}</output>
+              <button type="button" className={stepper} disabled={qty >= 50} onClick={() => update(i, { qty: qty + 1 })} aria-label={t('More: {name}', { name: t(name) })}><Plus className="w-4 h-4" /></button>
             </span>
             {/* On phones, unused appliances stay on one line */}
             <span className={`max-sm:col-span-2 flex gap-3 text-sm text-on-surface-variant ${qty ? '' : 'max-sm:hidden'}`}>
-              {[['watts', watts, 5000, 'W', 'w-20'], ['hours', hours, 24, 'h/day', 'w-16']].map(([key, value, max, unit, width]) => (
+              {[['watts', watts, 5000, t('W'), 'w-20'], ['hours', hours, 24, t('h/day'), 'w-16']].map(([key, value, max, unit, width]) => (
                 <label key={key} className="flex items-center gap-1.5">
                   <input
-                    type="number" inputMode="decimal" min="0" max={max} value={value} aria-label={`${name}: ${key === 'watts' ? 'watts each' : 'hours a day'}`}
+                    type="number" inputMode="decimal" min="0" max={max} value={value} aria-label={t(key === 'watts' ? '{name}: watts each' : '{name}: hours a day', { name: t(name) })}
                     onChange={(e) => update(i, { [key]: clamp(e.target.value, max) })}
                     className={`${inputClass} ${width} h-11 px-2.5 text-base`}
                   />
@@ -87,7 +88,7 @@ export const Bars = ({ items, format }) => {
     <ul className="space-y-4">
       {items.map(({ name, value }) => (
         <li key={name}>
-          <div className="flex justify-between gap-4 mb-1.5"><span className="text-white/80">{name}</span><span className="font-bold">{format(value)}</span></div>
+          <div className="flex justify-between gap-4 mb-1.5"><span className="text-white/80">{t(name)}</span><span className="font-bold">{format(value)}</span></div>
           <div className="h-2 rounded-full bg-white/12 overflow-hidden">
             <motion.div
               className="h-full rounded-full bg-solar origin-left" initial={{ scaleX: 0 }}
@@ -105,23 +106,27 @@ export const Rows = ({ rows }) => (
     {rows.map(([term, value]) => (
       <div key={term} className="flex justify-between gap-4 py-3">
         <dt className="text-white/75">{term}</dt>
-        <dd className="font-bold text-right">{value}</dd>
+        <dd className="font-bold text-end">{value}</dd>
       </div>
     ))}
   </dl>
 );
 
-export const Result = ({ label, value, format, note, ask, action, children }) => (
+/** `share` lists the [name, value] lines that go into the WhatsApp message under the main figure. */
+export const Result = ({ label, value, format, note, ask, action, share = [], children }) => (
   <>
     <p className="text-white/80 text-lg">{label}</p>
     <p className="font-display text-5xl md:text-6xl font-extrabold tracking-tight text-solar mt-1 mb-7"><AnimatedNumber value={value} format={format} /></p>
     {children}
     <p className="text-sm text-white/75 mt-6 leading-relaxed">{note}</p>
     <div className="mt-6 flex flex-wrap gap-3">
-      {action}
-      <a href={whatsappLink(ask)} target="_blank" rel="noopener noreferrer" className="btn-glass px-6 py-3">
-        Discuss on WhatsApp <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+      <a
+        href={whatsappLink([ask, '', `*${label}: ${format(value)}*`, ...share.map(([name, line]) => `- ${name}: ${line}`)].join('\n'))}
+        target="_blank" rel="noopener noreferrer" className="btn-solar px-6 py-3"
+      >
+        <MessageCircle className="w-5 h-5" aria-hidden="true" /> {t('Send this result on WhatsApp')}
       </a>
+      {action}
     </div>
   </>
 );

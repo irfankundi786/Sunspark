@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SiFacebook } from '@icons-pack/react-simple-icons';
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import { Logo } from './ui/Logo';
 import { EMAIL, OFFICES, PHONES, SOCIAL, SOLUTIONS } from '../data/site';
 import { SOLAR_WALLET_URL } from '../lib/contact';
+import { isUrdu, t } from '../lib/i18n';
 
 const LinkedinIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -13,52 +15,83 @@ const ICONS = { Facebook: SiFacebook, LinkedIn: LinkedinIcon };
 
 const EXPLORE = [
   ['About', '#about'], ['How solar works', '#how-it-works'], ['Products', '#products'],
-  ['Projects', '#projects'], ['Solar calculators', '#calculator'], ['FAQ', '#faq'],
+  ['Projects', '#projects'], ['Reviews', '#reviews'], ['Solar calculators', '#calculator'],
+  ['Net metering guide', '#net-metering'], ['FAQ', '#faq'],
 ];
 const linkClass = 'link-grow inline-block min-w-11 py-2.5 lg:py-1.5 hover:text-solar transition-colors';
+const external = { target: '_blank', rel: 'noopener noreferrer' };
+
+/** Starts from the build year in the pre-built HTML, then uses today's. */
+const Year = () => {
+  const [year, setYear] = useState(__BUILD_YEAR__);
+  useEffect(() => setYear(new Date().getFullYear()), []);
+  return year;
+};
+
+const Column = ({ title, className = '', children }) => (
+  <div className={className}>
+    <h2 className="text-lg font-bold text-white leading-none mb-4 lg:mb-5">{title}</h2>
+    {children}
+  </div>
+);
+
+/** One contact line. Icons share a fixed column, so all the text starts at the same place. */
+const ContactRow = ({ icon: Icon, children }) => (
+  <li className="grid grid-cols-[1.25rem_1fr] gap-x-3.5">
+    <Icon className="w-5 h-5 mt-3 lg:mt-2 text-solar" aria-hidden="true" />
+    <div>{children}</div>
+  </li>
+);
 
 export const Footer = ({ onEnquire }) => (
   <footer className="on-navy relative bg-navy-950 border-t border-white/10 text-white/80">
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-16 pb-28 sm:pb-12">
-      <div className="grid sm:grid-cols-2 lg:grid-cols-[1.4fr_1.3fr_1fr_1.4fr] gap-10 lg:gap-12">
-        <div>
-          <a href="#home" className="inline-block text-white">
-            <Logo large />
-          </a>
-          <p className="mt-4 max-w-xs leading-relaxed">Solar for homes, businesses, tube-wells and chakis.</p>
-          <div className="mt-6 flex gap-3">
+    <div className="wrap pt-12 lg:pt-16 pb-24 sm:pb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-[1.25fr_1.15fr_0.8fr_1.2fr] gap-x-6 gap-y-10 lg:gap-x-12 xl:gap-x-16 items-start">
+        <div className="max-lg:col-span-2">
+          <a href="#home" aria-label={t('SunSpark Solar Solution, back to top')} className="inline-block text-white"><Logo large /></a>
+          <p className="mt-5 max-w-xs leading-relaxed">{t('Solar for homes, businesses, tube-wells and chakis.')}</p>
+          <ul className="mt-6 flex gap-3">
             {SOCIAL.map(({ label, href }) => {
               const Icon = ICONS[label];
               return (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`SunSpark on ${label}`}
-                  className="w-12 h-12 rounded-full bg-white/10 text-white hover:bg-solar hover:text-navy-900 transition-colors flex items-center justify-center">
-                  <Icon className="w-5 h-5" />
-                </a>
+                <li key={label}>
+                  <a href={href} {...external} aria-label={t('SunSpark on {name}', { name: label })} className="w-11 h-11 rounded-full border border-white/20 text-white hover:bg-solar hover:border-solar hover:text-navy-900 transition-colors flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </a>
+                </li>
               );
             })}
-          </div>
-        </div>
-        <nav aria-label="Solutions">
-          <h2 className="font-bold text-white mb-3">Solutions</h2>
-          <ul>{SOLUTIONS.map(({ name }) => <li key={name}><a href="#contact" onClick={() => onEnquire(name)} className={linkClass}>{name}</a></li>)}</ul>
-        </nav>
-        <nav aria-label="Explore">
-          <h2 className="font-bold text-white mb-3">Explore</h2>
-          <ul>
-            {EXPLORE.map(([label, href]) => <li key={href}><a href={href} className={linkClass}>{label}</a></li>)}
-            <li><a href={SOLAR_WALLET_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>Solar Wallet (Energy Only)</a></li>
           </ul>
-        </nav>
-        <div>
-          <h2 className="font-bold text-white mb-3">Contact</h2>
-          <ul>
-            {PHONES.map(({ label, href }) => <li key={href}><a href={href} className={linkClass}>{label}</a></li>)}
-            <li><a href={`mailto:${EMAIL}`} className={`${linkClass} break-all`}>{EMAIL}</a></li>
-          </ul>
-          {OFFICES.map(({ label, address }) => <p key={label} className="mt-3"><span className="text-white">{label}</span><br />{address}</p>)}
         </div>
+
+        <Column title={t('Solutions')} className="lg:pt-3">
+          <ul>{SOLUTIONS.map(({ name }) => <li key={name}><a href="#contact" onClick={() => onEnquire(name)} className={linkClass}>{t(name)}</a></li>)}</ul>
+        </Column>
+
+        <Column title={t('Explore')} className="lg:pt-3">
+          <ul>{EXPLORE.map(([label, href]) => <li key={href}><a href={href} className={linkClass}>{t(label)}</a></li>)}</ul>
+        </Column>
+
+        <Column title={t('Contact')} className="max-lg:col-span-2 lg:pt-3">
+          <ul className="max-lg:grid sm:max-lg:grid-cols-2 gap-x-6">
+            {PHONES.map(({ label, href }) => <ContactRow key={href} icon={Phone}><a href={href} className={linkClass}><bdi dir="ltr">{label}</bdi></a></ContactRow>)}
+            <ContactRow icon={Mail}><a href={`mailto:${EMAIL}`} className={`${linkClass} break-all`}>{EMAIL}</a></ContactRow>
+            {OFFICES.map(({ label, address }) => (
+              <ContactRow key={label} icon={MapPin}>
+                <p className="py-2.5 lg:py-1.5"><span className="block font-semibold text-white">{t(label)}</span>{t(address)}</p>
+              </ContactRow>
+            ))}
+          </ul>
+        </Column>
       </div>
-      <p className="mt-14 pt-6 border-t border-white/15 text-sm">© {new Date().getFullYear()} SunSpark Solar Solution</p>
+
+      <div className="mt-10 lg:mt-12 pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-8 gap-y-1 sm:pr-20 min-[100rem]:pr-0">
+        <p className="text-sm"><bdi dir="ltr">© <Year /> SunSpark Solar Solution</bdi></p>
+        <a href={isUrdu() ? '/' : '/ur/'} lang={isUrdu() ? 'en' : 'ur'} className={`${linkClass} self-start font-semibold text-white`}>{isUrdu() ? 'English' : 'اردو'}</a>
+        <a href={SOLAR_WALLET_URL} {...external} className={`${linkClass} self-start inline-flex! items-center gap-1.5 font-semibold text-white`}>
+          {t('Solar Wallet (Energy Only)')} <ArrowUpRight className="w-4 h-4 text-solar" aria-hidden="true" />
+        </a>
+      </div>
     </div>
   </footer>
 );

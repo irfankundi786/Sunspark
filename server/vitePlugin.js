@@ -1,16 +1,16 @@
 import { loadEnv } from "vite";
 import { handleChat } from "./chat.js";
-import { MAX_BODY_BYTES } from "./http.js";
+import { MAX_BODY_BYTES, MAX_LEAD_BYTES } from "./http.js";
 import { handleLead } from "./lead.js";
 
-const ROUTES = { "/api/chat": handleChat, "/api/lead": handleLead };
+const ROUTES = { "/api/chat": [handleChat, MAX_BODY_BYTES], "/api/lead": [handleLead, MAX_LEAD_BYTES] };
 
 // Serves the /api routes during `npm run dev` and `npm run preview`,
 // using the same handlers that Vercel runs in production.
 export function localApi() {
   let env = {};
 
-  const middleware = (handle) => async (req, res) => {
+  const middleware = (handle, maxBytes) => async (req, res) => {
     const send = (status, body) => {
       res.statusCode = status;
       res.setHeader("Content-Type", "application/json");
@@ -22,7 +22,7 @@ export function localApi() {
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > MAX_BODY_BYTES) return send(413, { error: "too_large" });
+        if (size > maxBytes) return send(413, { error: "too_large" });
         chunks.push(chunk);
       }
       let body = null;
@@ -48,7 +48,7 @@ export function localApi() {
   };
 
   const register = (server) => {
-    for (const [path, handle] of Object.entries(ROUTES)) server.middlewares.use(path, middleware(handle));
+    for (const [path, route] of Object.entries(ROUTES)) server.middlewares.use(path, middleware(...route));
   };
 
   return {

@@ -3,10 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SunSpark Solar Solution | Solar systems for homes, businesses and farms in Pakistan</title>
-    <meta name="description" content="SunSpark Solar Solution supplies and installs solar systems in Pakistan for homes, businesses, tube-wells and chakis. See real installations, use free solar calculators and ask for a quote." />
-    <!-- When the site moves to its own domain, change the address here, in robots.txt and in sitemap.xml -->
+    <title>SunSpark Solar Solution | Solar Installation in Pakistan</title>
+    <meta name="description" content="Solar panels, inverters, batteries and installation in Pakistan for homes, businesses, tube-wells and chakis. Free calculators and real projects." />
+    <!-- When the site moves to its own domain, change the address here, in server/prerender.js, robots.txt and sitemap.xml -->
     <link rel="canonical" href="https://sunspark-pk.vercel.app/" />
+    <link rel="alternate" hreflang="en" href="https://sunspark-pk.vercel.app/" />
+    <link rel="alternate" hreflang="ur" href="https://sunspark-pk.vercel.app/ur/" />
+    <link rel="alternate" hreflang="x-default" href="https://sunspark-pk.vercel.app/" />
     <!-- Preview card for WhatsApp, Facebook and LinkedIn -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SunSpark Solar Solution" />
@@ -24,14 +27,14 @@
     <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="preload" as="image" href="/hero/solar-house.webp" imagesrcset="/hero/solar-house-1040.webp 1040w, /hero/solar-house.webp 1400w" imagesizes="(max-width: 639px) 128vw, (max-width: 1023px) 100vw, 62vw" type="image/webp" fetchpriority="high" />
+    <link rel="preload" as="font" href="/fonts/outfit.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/hero/solar-house.webp" imagesrcset="/hero/solar-house-780.webp 780w, /hero/solar-house-1040.webp 1040w, /hero/solar-house.webp 1400w" imagesizes="(max-width: 639px) 66vw, (max-width: 1023px) 100vw, 62vw" type="image/webp" fetchpriority="high" />
     <meta name="theme-color" content="#0a1930" />
     <script>
       // Apply the saved theme before first paint to avoid a flash
       try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark'); } catch {}
+      // Desktop hero layout. Must match FILM_QUERY in src/components/Hero.jsx
+      if (matchMedia('(min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('film');
     </script>
     <!-- Business facts for search engines. Keep in step with src/data/site.js -->
     <script type="application/ld+json">
@@ -47,17 +50,20 @@
         "email": "dik.sunspark@gmail.com",
         "address": { "@type": "PostalAddress", "streetAddress": "Al-Rasheed Market Shop#10 DIK", "addressCountry": "PK" },
         "areaServed": { "@type": "Country", "name": "Pakistan" },
+        "makesOffer": [
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Residential solar installation" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Commercial solar solutions" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Agricultural tube-well solar systems" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Solar chaki solutions" } }
+        ],
         "sameAs": ["https://facebook.com/sunsparkpower", "https://linkedin.com/company/sunsparkpower"]
       }
     </script>
+    <!-- Without JavaScript the pre-built page still has to be readable -->
+    <noscript><style>[style*="opacity:0"], [style*="clip-path"] { opacity: 1 !important; transform: none !important; clip-path: none !important; }</style></noscript>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>
-      <h1>SunSpark Solar Solution</h1>
-      <p>Solar systems for homes, businesses, tube-wells and chakis in Pakistan. This page needs JavaScript, but you can still reach us:</p>
-      <p><a href="tel:+923442441880">0344-2441880</a>, <a href="https://wa.me/923442441880">WhatsApp</a> or <a href="mailto:dik.sunspark@gmail.com">dik.sunspark@gmail.com</a></p>
-    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

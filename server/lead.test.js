@@ -30,6 +30,16 @@ test("emails a valid lead to the business", async () => {
   assert.equal(calls[0].body.html, undefined);
 });
 
+test("attaches a JPEG photo and refuses anything else", async () => {
+  const calls = mockResend();
+  assert.equal((await send({ ...lead, photo: "/9j/4AAQSkZJRg==" })).status, 200);
+  assert.deepEqual(calls[0].body.attachments, [{ filename: "electricity-bill.jpg", content: "/9j/4AAQSkZJRg==" }]);
+  for (const photo of ["TVqQAAMAAAAEAAAA", "/9j/<script>", { a: 1 }, "/9j/" + "A".repeat(2_300_000)]) {
+    assert.equal((await send({ ...lead, photo })).status, 400);
+  }
+  assert.equal(calls.length, 1);
+});
+
 test("rejects invalid details without sending", async () => {
   const calls = mockResend();
   for (const bad of [{ name: "" }, { phone: "abc" }, { phone: "123" }, { email: "nope" }, { source: "other" }]) {

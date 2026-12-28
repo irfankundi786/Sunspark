@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, motion, useReducedMotion } from 'motion/react';
-import { DURATION, EASE } from '../../lib/motion';
+import { animate, motion } from 'motion/react';
+import { DURATION, EASE, useReducedMotion } from '../../lib/motion';
 
 const VIEWPORT = { once: true, margin: '0px 0px -80px 0px' };
 
@@ -63,7 +63,7 @@ export const Section = ({ id, tone = 'light', sheet = false, className = '', chi
       ref={ref}
       id={id}
       data-inview={inView}
-      className={`relative isolate overflow-clip ${tones[tone]} ${sheet ? 'sheet' : ''} py-20 md:py-32 ${className}`}
+      className={`relative isolate overflow-clip ${tones[tone]} section ${sheet ? 'sheet' : ''} ${className}`}
       {...props}
     >
       {/* Ambient light: always on navy, and on every section in dark mode */}

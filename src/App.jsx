@@ -6,7 +6,8 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { MotionConfig } from 'motion/react';
-import { trackSpotlight } from './lib/motion.js';
+import { t } from './lib/i18n.js';
+import { afterLoad, trackSpotlight } from './lib/motion.js';
 
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
@@ -16,8 +17,10 @@ import { HowItWorks } from './components/HowItWorks.jsx';
 import { Products } from './components/Products.jsx';
 import { Process } from './components/Process.jsx';
 import { Projects } from './components/Projects.jsx';
+import { Reviews } from './components/Reviews.jsx';
 import { Calculator } from './components/Calculator.jsx';
 import { Team } from './components/Team.jsx';
+import { NetBilling } from './components/NetBilling.jsx';
 import { Faq } from './components/Faq.jsx';
 import { Contact } from './components/Contact.jsx';
 import { Footer } from './components/Footer.jsx';
@@ -26,19 +29,15 @@ import { Footer } from './components/Footer.jsx';
 const Chatbot = lazy(() => import('./components/Chatbot.jsx'));
 
 export default function App() {
-  // index.html applies the saved theme before first paint; start from whatever it set
-  const [darkMode, setDarkMode] = useState(() => document.documentElement.classList.contains('dark'));
+  const [darkMode, setDarkMode] = useState(false);
+  // The chatbot waits until the page has loaded, so it never competes with the first screen
+  const [chatReady, setChatReady] = useState(false);
   // Set by the "Ask about this" links so the contact form opens on the right service
   const [service, setService] = useState('');
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-    try {
-      localStorage.setItem('theme', darkMode ? 'dark' : 'light');
-    } catch {
-      // Storage can be blocked; the toggle still works for this visit
-    }
-  }, [darkMode]);
+  // index.html applies the saved theme before first paint; pick up whatever it set
+  useEffect(() => setDarkMode(document.documentElement.classList.contains('dark')), []);
+  useEffect(() => afterLoad(() => setChatReady(true)), []);
 
   useEffect(trackSpotlight, []);
 
@@ -46,7 +45,15 @@ export default function App() {
   const toggleTheme = (e) => {
     const box = e.currentTarget.getBoundingClientRect();
     const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
-    const apply = () => flushSync(() => setDarkMode(!darkMode));
+    const apply = () => {
+      flushSync(() => setDarkMode(!darkMode));
+      document.documentElement.classList.toggle('dark', !darkMode);
+      try {
+        localStorage.setItem('theme', darkMode ? 'light' : 'dark');
+      } catch {
+        // Storage can be blocked; the toggle still works for this visit
+      }
+    };
     if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
     const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
     document.startViewTransition(apply).ready.then(
@@ -60,7 +67,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[200] focus:top-3 focus:left-3 focus:px-5 focus:py-3 focus:rounded-full focus:bg-solar focus:text-navy-900 focus:font-bold">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[200] focus:top-3 focus:start-3 focus:px-5 focus:py-3 focus:rounded-full focus:bg-solar focus:text-navy-900 focus:font-bold">{t('Skip to content')}</a>
       <Header darkMode={darkMode} onToggleTheme={toggleTheme} />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
@@ -70,13 +77,15 @@ export default function App() {
         <Products />
         <Process />
         <Projects />
+        <Reviews />
         <Calculator />
         <Team />
+        <NetBilling />
         <Faq />
         <Contact service={service} setService={setService} />
       </main>
       <Footer onEnquire={setService} />
-      <Suspense fallback={null}><Chatbot /></Suspense>
+      {chatReady && <Suspense fallback={null}><Chatbot /></Suspense>}
     </MotionConfig>
   );
 }

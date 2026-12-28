@@ -1,7 +1,9 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { INVERTER_BRANDS, INVERTER_SIZES, OTHER_PRODUCTS, PANEL_BRANDS } from '../data/site';
+import { INVERTER_BRANDS, OTHER_PRODUCTS, PANEL_BRANDS } from '../data/site';
 import { whatsappLink } from '../lib/contact';
+import { t } from '../lib/i18n';
+import { PanelComparison } from './PanelComparison';
 import { Reveal, Section, SectionHeading, Tilt } from './ui/Reveal';
 
 // `image` holds the real product photos supplied by SunSpark
@@ -16,7 +18,7 @@ const FEATURED = [
   {
     title: 'Inverters',
     image: { src: '/products/inverter.webp', width: 360, height: 458, alt: 'Photo of a white wall-mounted iTel hybrid inverter' },
-    text: `The brain of the system, in ${INVERTER_SIZES.join(' and ')}.`,
+    text: 'The brain of the system, in 4 kW and 6 kW.',
     tags: INVERTER_BRANDS,
     ask: "Hi! Please share today's price for iTel and RayBit inverters (4 kW and 6 kW).",
   },
@@ -34,18 +36,18 @@ const ProductCard = ({ title, image: { className = '', ...image }, text, tags, a
   <Tilt className="rounded-[2rem]">
     <article className="on-navy spot group relative h-full flex flex-col rounded-[2rem] overflow-hidden bg-linear-to-b from-navy-700 to-navy-950 text-white ring-1 ring-white/10">
       <div className="product-stage h-72 sm:h-80 p-7 flex items-center justify-center">
-        <img {...image} loading="lazy" className={`max-h-full w-auto max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-105 ${className}`} />
+        <img {...image} alt={t(image.alt)} loading="lazy" className={`max-h-full w-auto max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-105 ${className}`} />
       </div>
       <div className="flex-1 flex flex-col p-6 sm:p-8">
-        <h3 className="text-3xl font-extrabold tracking-tight">{title}</h3>
-        <p className="mt-2 text-lg text-white/80 leading-relaxed">{text}</p>
+        <h3 className="text-3xl font-extrabold tracking-tight">{t(title)}</h3>
+        <p className="mt-2 text-lg text-white/80 leading-relaxed">{t(text)}</p>
         {tags.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Brands">
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label={t('Brands')}>
             {tags.map((tag) => <li key={tag} className="px-3.5 py-1.5 rounded-full bg-white/10 font-semibold">{tag}</li>)}
           </ul>
         )}
-        <a href={whatsappLink(ask)} target="_blank" rel="noopener noreferrer" aria-label={`Ask for today's price: ${title}`} className="mt-auto pt-6 self-start inline-flex items-center gap-1.5 min-h-11 font-bold text-solar underline underline-offset-4">
-          Ask for today's price <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+        <a href={whatsappLink(t(ask))} target="_blank" rel="noopener noreferrer" aria-label={t("Ask for today's price: {name}", { name: t(title) })} className="mt-auto pt-6 self-start inline-flex items-center gap-1.5 min-h-11 font-bold text-solar underline underline-offset-4">
+          {t("Ask for today's price")} <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
         </a>
       </div>
       <span className="glare" />
@@ -55,9 +57,9 @@ const ProductCard = ({ title, image: { className = '', ...image }, text, tags, a
 
 export const Products = () => (
   <Section id="products" aria-labelledby="products-heading" sheet>
-    <div className="max-w-7xl mx-auto px-4 sm:px-8">
-      <SectionHeading id="products-heading" title="Hardware worth putting on your roof" className="mb-12 md:mb-16">
-        Models and prices change often, so we confirm both when you ask.
+    <div className="wrap">
+      <SectionHeading id="products-heading" title={t('Hardware worth putting on your roof')} className="mb-8 md:mb-12">
+        {t('Solar panels, inverters, lithium batteries and accessories. Models and prices change often, so we confirm both when you ask.')}
       </SectionHeading>
 
       <ul className="spots grid md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
@@ -77,14 +79,16 @@ export const Products = () => (
                   <img src={image} alt="" width="512" height="512" loading="lazy" className="w-full h-32 sm:h-44 object-contain transition-transform duration-700 ease-out group-hover:scale-105" />
                 </div>
                 <div className="p-4 sm:p-5">
-                  <h3 className="font-bold text-on-surface sm:text-lg leading-snug">{name}</h3>
-                  <p className="mt-1.5 text-sm sm:text-base text-on-surface-variant leading-relaxed">{text}</p>
+                  <h3 className="font-bold text-on-surface sm:text-lg leading-snug">{t(name)}</h3>
+                  <p className="mt-1.5 text-sm sm:text-base text-on-surface-variant leading-relaxed">{t(text)}</p>
                 </div>
               </div>
             </Reveal>
           </li>
         ))}
       </ul>
+
+      <PanelComparison />
     </div>
   </Section>
 );

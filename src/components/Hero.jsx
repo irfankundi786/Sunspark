@@ -1,12 +1,13 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SolarHouse } from './hero/SolarHouse';
 import { SOLAR_WALLET_URL, whatsappLink } from '../lib/contact';
-import { EASE, canRender3D, useMediaQuery } from '../lib/motion';
+import { t } from '../lib/i18n';
+import { canRender3D, useMediaQuery, useReducedMotion } from '../lib/motion';
 
-const CONSULTATION_LINK = whatsappLink(
-  'Hi! I would like a free consultation about a solar system with SunSpark Solar Solution.'
+const consultationLink = () => whatsappLink(
+  t('Hi! I would like a free consultation about a solar system with SunSpark Solar Solution.')
 );
 
 const SCENES = [
@@ -15,118 +16,108 @@ const SCENES = [
   { title: 'And the evening runs on sunshine', text: 'After dark, stored energy takes over. The battery is sized around what you want to keep running.' },
 ];
 
-/** Words rise into place one after another from behind a mask. */
-const RisingWords = ({ text, from = 0, className }) =>
+/** Words rise into place one after another. Pure CSS, so it plays before any JavaScript arrives. */
+const RisingWords = ({ text, from = 0, className = '' }) =>
   text.split(' ').map((word, i) => (
     <React.Fragment key={i}>
-      <span className="inline-block overflow-hidden align-bottom pb-[0.12em] -mb-[0.12em]">
-        <motion.span
-          className={`inline-block ${className || ''}`}
-          initial={{ y: '105%' }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.8, delay: (from + i) * 0.07, ease: EASE }}
-        >
-          {word}
-        </motion.span>
+      <span className="inline-block overflow-hidden rtl:overflow-visible align-bottom pb-[0.12em] -mb-[0.12em]">
+        <span className={`hero-word inline-block ${className}`} style={{ animationDelay: `${(from + i) * 0.05}s` }}>{word}</span>
       </span>{' '}
     </React.Fragment>
   ));
 
-const rise = (delay) => ({
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.7, delay, ease: EASE },
-});
-
 const Intro = () => (
   <>
     <h1 id="hero-heading" className="text-[2.7rem] sm:text-6xl xl:text-[5rem] 2xl:text-[5.5rem] font-extrabold tracking-tight leading-[1.02]">
-      <RisingWords text="Power your future with" />
-      <RisingWords text="smarter solar energy" from={4} className="text-solar" />
+      <RisingWords text={t('Power your future with')} />
+      <RisingWords text={t('smarter solar energy')} from={4} className="text-solar" />
     </h1>
-    <motion.p {...rise(0.45)} className="mt-6 text-lg xl:text-xl text-white/85 leading-relaxed max-w-lg">
-      Reliable solar solutions for homes, businesses, and agriculture, designed to help you make better use of the power of the sun.
-    </motion.p>
-    <motion.div {...rise(0.55)} className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
-      <a href={CONSULTATION_LINK} target="_blank" rel="noopener noreferrer" className="btn-solar group px-7 py-4">
-        Get a Free Consultation <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+    <p style={{ animationDelay: '0.3s' }} className="hero-rise mt-6 text-lg xl:text-xl text-white/85 leading-relaxed max-w-lg">
+      {t('Reliable solar solutions for homes, businesses, and agriculture, designed to help you make better use of the power of the sun.')}
+    </p>
+    <div style={{ animationDelay: '0.4s' }} className="hero-rise mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+      <a href={consultationLink()} target="_blank" rel="noopener noreferrer" className="btn-solar group px-7 py-4">
+        {t('Get a Free Consultation')} <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" aria-hidden="true" />
       </a>
-      <a href="#services" className="btn-glass px-7 py-4">Explore Solar Solutions</a>
-    </motion.div>
-    <motion.a
-      {...rise(0.65)}
+      <a href="#services" className="btn-glass px-7 py-4">{t('Explore Solar Solutions')}</a>
+    </div>
+    <a
+      style={{ animationDelay: '0.5s' }}
       href={SOLAR_WALLET_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="mt-4 self-center sm:self-start inline-flex items-center gap-1.5 min-h-11 font-semibold text-white/85 hover:text-solar underline underline-offset-4 decoration-white/40 transition-colors"
+      className="hero-rise mt-4 self-center sm:self-start inline-flex items-center gap-1.5 min-h-11 font-semibold text-white/85 hover:text-solar underline underline-offset-4 decoration-white/40 transition-colors"
     >
-      Solar Wallet (Energy Only) <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-    </motion.a>
+      {t('Solar Wallet (Energy Only)')} <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+    </a>
   </>
 );
 
-/** Desktop: the stage stays pinned while ordinary scrolling moves the camera through four shots. */
-function HeroFilm() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const [shot, setShot] = useState(0);
-  useMotionValueEvent(scrollYProgress, 'change', (p) => setShot(Math.min(3, Math.round(p * 3))));
+/** Must match the test in index.html, which adds the `film` class before the first paint. */
+const FILM_QUERY = '(min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
-  const layer = (active, before) =>
-    `absolute inset-y-0 left-0 flex flex-col justify-center transition-[opacity,translate,visibility] duration-500 ease-out ${
-      active ? 'opacity-100 translate-y-0 visible' : `opacity-0 invisible ${before ? '-translate-y-10' : 'translate-y-10'}`
-    }`;
+/**
+ * One layout with two modes. On desktop (`film:` classes) the stage stays pinned while ordinary
+ * scrolling moves the camera through four shots. Everywhere else it is a normal section: tablets
+ * get a lighter live scene, phones and reduced motion the still image.
+ */
+export const Hero = () => {
+  const ref = useRef(null);
+  const wide = useMediaQuery(FILM_QUERY);
+  const tablet = useMediaQuery('(min-width: 768px)');
+  const reduced = useReducedMotion();
+  const [capable, setCapable] = useState(null); // null until checked in the browser
+  // Phones never start WebGL, so they are not even probed for it
+  useEffect(() => {
+    if (tablet) setCapable(canRender3D());
+  }, [tablet]);
+  const live = Boolean(capable && tablet && !reduced);
+  const film = live && wide;
+
+  useEffect(() => {
+    if (capable !== null) document.documentElement.classList.toggle('film', film);
+  }, [capable, film]);
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  // Whole numbers show a caption; halves are the camera moves between two shots, with no text over them
+  const [shot, setShot] = useState(0);
+  useMotionValueEvent(scrollYProgress, 'change', (p) => {
+    const nearest = Math.round(p * 3);
+    setShot(Math.abs(p * 3 - nearest) < 0.32 ? nearest : Math.floor(p * 3) + 0.5);
+  });
+  const at = (i) => (shot === i ? 'now' : shot > i ? 'past' : 'next');
 
   return (
-    <section ref={ref} id="home" data-inview="true" aria-labelledby="hero-heading" className="on-navy relative h-[400svh] -mt-20 text-white">
-      <div className="hero-sky sticky top-0 h-svh overflow-hidden">
-        <SolarHouse live progress={scrollYProgress} />
-        <div className="hero-scrim absolute inset-0 pointer-events-none" aria-hidden="true" />
-        <div className="relative h-full max-w-7xl 2xl:max-w-[92rem] mx-auto px-8">
-          <div className="relative h-full pt-20">
-            <div className={`${layer(shot === 0, true)} w-[46%] pt-20`}><Intro /></div>
+    <section ref={ref} id="home" data-inview="true" aria-labelledby="hero-heading" className="on-navy hero-sky relative -mt-20 overflow-clip text-white film:h-[400svh]">
+      <div className="relative flex flex-col lg:block film:hero-sky film:sticky film:top-0 film:h-svh film:overflow-hidden">
+        <div className="hero-scrim rtl:-scale-x-100 hidden film:block absolute inset-0 z-[1] pointer-events-none" aria-hidden="true" />
+        <div className="relative z-10 wrap film:h-full">
+          <div className="relative film:h-full">
+            <div data-at={at(0)} className="shot pt-32 sm:pt-36 lg:pt-20 lg:w-[48%] lg:min-h-[min(50rem,100svh)] flex flex-col justify-center film:w-[46%]"><Intro /></div>
             {SCENES.map(({ title, text }, i) => (
-              <div key={title} className={`${layer(shot === i + 1, shot > i + 1)} w-[33%] pt-20`}>
-                <h2 className="text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.05] text-balance">{title}</h2>
-                <p className="mt-5 text-xl text-white/85 leading-relaxed">{text}</p>
+              <div key={title} data-at={at(i + 1)} className="shot shot-scene w-[32%] max-w-[27rem]">
+                <h2 className="text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.05] text-balance">{t(title)}</h2>
+                <p className="mt-5 text-xl text-white/85 leading-relaxed">{t(text)}</p>
                 {i === SCENES.length - 1 && (
                   <a href="#services" className="btn-solar group self-start mt-8 px-7 py-4">
-                    Explore Solar Solutions <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    {t('Explore Solar Solutions')} <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" aria-hidden="true" />
                   </a>
                 )}
               </div>
             ))}
           </div>
         </div>
-        <div className="absolute bottom-8 inset-x-0 max-w-7xl 2xl:max-w-[92rem] mx-auto px-8 flex items-center gap-4" aria-hidden="true">
+        <SolarHouse
+          live={live} progress={film ? scrollYProgress : undefined} scroll={scrollYProgress}
+          className="relative aspect-[5/4] w-[128%] -ms-[14%] sm:w-full sm:ms-0 rtl:-scale-x-100 lg:absolute lg:end-[max(0px,calc(50%-var(--wrap)/2))] lg:top-1/2 lg:-translate-y-[45%] lg:w-[min(62%,49.6rem)] film:inset-0 film:w-full film:aspect-auto film:translate-y-0"
+        />
+        <div className="hidden film:flex [@media(max-height:790px)]:!hidden absolute z-10 bottom-8 inset-x-0 wrap items-center gap-4" aria-hidden="true">
           <div className="w-44 h-0.5 bg-white/20 rounded-full overflow-hidden">
-            <motion.div className="h-full bg-solar origin-left" style={{ scaleX: scrollYProgress }} />
+            <motion.div className="h-full bg-solar origin-left rtl:origin-right" style={{ scaleX: scrollYProgress }} />
           </div>
-          <span className={`text-sm text-white/75 transition-opacity duration-500 ${shot === 0 ? 'opacity-100' : 'opacity-0'}`}>Scroll to follow the power</span>
+          <span className={`text-sm text-white/75 transition-opacity duration-500 ${shot === 0 ? 'opacity-100' : 'opacity-0'}`}>{t('Scroll to follow the power')}</span>
         </div>
       </div>
     </section>
   );
-}
-
-/** Tablets get a lighter live scene; phones and reduced motion get the still image. */
-const HeroStill = ({ live }) => (
-  <section id="home" data-inview="true" aria-labelledby="hero-heading" className="on-navy hero-sky relative -mt-20 overflow-hidden text-white">
-    <div className="relative max-w-7xl mx-auto lg:min-h-[min(50rem,100svh)] flex flex-col lg:block pt-20">
-      <div className="relative z-10 px-4 sm:px-8 pt-12 sm:pt-16 lg:pt-20 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[48%] flex flex-col justify-center">
-        <Intro />
-      </div>
-      <SolarHouse live={live} className="w-[128%] -ml-[14%] sm:w-full sm:ml-0 lg:absolute lg:right-0 lg:top-1/2 lg:-translate-y-[45%] lg:w-[62%]" />
-    </div>
-  </section>
-);
-
-export const Hero = () => {
-  const isDesktop = useMediaQuery('(min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine)');
-  const isPhone = useMediaQuery('(max-width: 767px)');
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  // Phones never start WebGL, so they are not even probed for it
-  const [capable] = useState(() => !isPhone && canRender3D());
-  const live = capable && !reduced;
-  return live && isDesktop ? <HeroFilm /> : <HeroStill live={live && !isPhone} />;
 };

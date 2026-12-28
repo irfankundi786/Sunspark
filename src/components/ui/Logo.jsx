@@ -32,7 +32,7 @@ export const LogoMark = (props) => (
 );
 
 export const Logo = ({ large = false }) => (
-  <span className="inline-flex items-center gap-3">
+  <span dir="ltr" lang="en" className="inline-flex items-center gap-3">
     <LogoMark className={large ? 'w-18 h-auto' : 'w-13 sm:w-15 h-auto'} />
     <span className="flex flex-col font-display leading-none">
       <span className={`font-extrabold tracking-tight ${large ? 'text-3xl' : 'text-[1.4rem] sm:text-[1.6rem]'}`}>SunSpark</span>

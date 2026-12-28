@@ -6,8 +6,8 @@ export const PHONES = [
 ];
 export const EMAIL = 'dik.sunspark@gmail.com';
 export const OFFICES = [
-  { label: 'Head office', address: 'Al-Rasheed Market Shop#10 DIK' },
-  { label: 'Regional office', address: 'Jinnah Avenue, Blue Area, Islamabad' },
+  { label: 'Head office', address: 'Al-Rasheed Market Shop#10 DIK', map: 'Al-Rasheed Market, Dera Ismail Khan, Pakistan' },
+  { label: 'Regional office', address: 'Jinnah Avenue, Blue Area, Islamabad', map: 'Jinnah Avenue, Blue Area, Islamabad, Pakistan' },
 ];
 export const SOCIAL = [
   { label: 'Facebook', href: 'https://facebook.com/sunsparkpower' },
@@ -149,6 +149,61 @@ export const FAQS = [
   },
   {
     q: 'Can I sell extra electricity back to the grid?',
-    a: 'This depends on the current rules and on your electricity distribution company. The rules have changed over time, so ask us to check what applies to your connection before you choose a system size.',
+    a: 'Yes, under net billing. You need a three-phase connection, and the units you send are credited at a lower price than the units you buy. The net billing guide on this page explains who can apply and how.',
   },
 ];
+
+// Recommendations from the SunSpark Facebook page, word for word. Update the count and date together.
+export const REVIEWS_URL = 'https://www.facebook.com/sunsparkpower/reviews';
+export const REVIEW_COUNT = 10;
+export const REVIEWS_CHECKED = '28 December 2026';
+export const REVIEWS = [
+  {
+    name: 'Kashif Shakeel',
+    date: '30 July 2025',
+    text: 'I am extremely satisfied with the services provided by Sunspark Solar Solutions. Their team delivered excellent support throughout every phase – from installation and commissioning to integration and post-installation care. The quality of their work is impressive, and their after-sales service stands out as truly commendable.',
+  },
+  { name: 'Khalid Jadoon', date: '1 August 2025', text: 'my personal experience with sunsparks has been wonderful. they r cheaper n more reliable than other companies. the equipment they use is no. 1 quality. love u sunsparks.' },
+  { name: 'Muhammad Shaban', date: '21 June 2026', text: 'Highly recommended for reliable and cost effective solar energy solutions.' },
+  { name: 'Engr Hiz Bullah Anwar', date: '30 July 2025', text: 'Highly Satisfied & appreciated the work of SuN SpArK Solar Solution.' },
+  { name: 'Muhammad Amin', date: '31 January 2026', text: 'Great work sunspark Solar Solution' },
+];
+
+// Copied from the manufacturers' own datasheets on 28 December 2026: one current full-size series per brand
+export const PANEL_SPECS = [
+  { brand: 'Jinko', series: 'Tiger Neo 72HL4-BDV', watts: '575–600', efficiency: '23.23%', twoSided: true, size: '2278 × 1134', weight: '31.0', url: 'https://jinkosolar.eu/wp-content/uploads/2024/10/JKM575-600N-72HL4-BDV-F9-EU.pdf' },
+  { brand: 'LONGi', series: 'Hi-MO 6 Explorer LR5-72HTH', watts: '565–585', efficiency: '22.6%', twoSided: false, size: '2278 × 1134', weight: '27.2', url: 'https://static.longi.com/L_Gi_LE_PM_T_PMD_059_F138_LR_5_72_HTH_565_585_M_V2_30_30_and_15_Frame_Explorer_V19_fb7474efd7.pdf' },
+  { brand: 'JA Solar', series: 'DeepBlue 4.0 Pro JAM72D40/LB', watts: '595–605', efficiency: '22.9%', twoSided: true, size: '2333 × 1134', weight: '32.5', url: 'https://www.jasolar.com/uploadfile/fujian/2024/0725/70451cc6e284557.pdf' },
+  { brand: 'Canadian Solar', series: 'TOPBiHiKu6 CS6W-TB-AG', watts: '575–600', efficiency: '23.2%', twoSided: true, size: '2278 × 1134', weight: '32.3', url: 'https://static.csisolar.com/wp-content/uploads/2025/05/14135803/CS-Datasheet-TOPBiHiKu6_CS6W-TB-AG_v2.1_EN.pdf' },
+];
+
+// Net billing guide. Every line comes from the NEPRA notifications in `sources`; check them again before editing.
+const NEPRA = 'https://nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026';
+export const NET_BILLING = {
+  checked: '28 December 2026',
+  eligibility: [
+    'You have a three-phase (400 V) or 11 kV connection: home, shop, factory or farm.',
+    'The solar system is not larger than your sanctioned load, and not above 1 MW.',
+    'Your area transformer has room. Applications stop once solar on it reaches 80% of its rating.',
+  ],
+  steps: [
+    { title: 'Apply to your DISCO', time: '5 working days', text: 'Submit the standard form and documents to your electricity company. It must tell you within this time if anything is missing.' },
+    { title: 'Technical review', time: '15 working days', text: 'The DISCO checks that your system and the local network can work together safely.' },
+    { title: 'Sign the agreement', time: '7 working days', text: 'You and the DISCO sign a five-year agreement, which can be renewed.' },
+    { title: 'Pay the connection charge', time: '7 + 7 working days', text: 'The DISCO sends an estimate for the meter and connection, then you have seven working days to pay it.' },
+    { title: 'Meter and connection', time: '15 working days', text: 'The two-way meter is installed after payment. Net billing starts once your approval is granted.' },
+  ],
+  documents: [
+    'NEPRA standard application form',
+    'Copy of your CNIC, or the CUIN for a company',
+    'Single-line diagram of the system',
+    'Make, model and rating of the inverter',
+    'Above 25 kW: affidavit and NEPRA fee receipt',
+    'From 250 kW: load flow study',
+  ],
+  sources: [
+    { label: 'Prosumer Regulations 2026 (SRO 251)', url: `${NEPRA}/NEPRA%20Prosumer%20Regulations%20(SRO%20251(I)2026)%2009-02-26.PDF` },
+    { label: 'Fee notification (SRO 709)', url: `${NEPRA}/SRO%20709%20-%20Fee%20for%20Prosumers%2028-04-2026.PDF` },
+    { label: 'August 2026 amendment (SRO 1330)', url: `${NEPRA}/SRO%201330(I)-2026%20Dated%2006-08-2026.pdf` },
+  ],
+};

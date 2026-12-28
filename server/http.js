@@ -1,4 +1,6 @@
 export const MAX_BODY_BYTES = 32 * 1024;
+/** Leads may carry one photo. Vercel itself stops at 4.5 MB. */
+export const MAX_LEAD_BYTES = 3 * 1024 * 1024;
 
 export const fail = (status, error) => ({ status, body: { error } });
 
@@ -31,10 +33,10 @@ export function createRateLimiter(max, windowMs) {
 }
 
 /** Wraps a framework-neutral handler as a Vercel serverless function. */
-export function toVercel(handle) {
+export function toVercel(handle, maxBytes = MAX_BODY_BYTES) {
   return async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
-    if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) {
+    if (Number(req.headers["content-length"] || 0) > maxBytes) {
       return res.status(413).json({ error: "too_large" });
     }
     let requestBody;

@@ -1,19 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 // One timing vocabulary for the whole site.
 export const EASE = [0.22, 1, 0.36, 1];
 export const DURATION = { quick: 0.25, base: 0.7, slow: 1.1 };
 
+/** False in the pre-built HTML; the real answer follows as soon as React takes over the page. */
 export function useMediaQuery(query) {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
+  const subscribe = useCallback((update) => {
     const media = window.matchMedia(query);
-    const update = () => setMatches(media.matches);
-    update();
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, [query]);
-  return matches;
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+}
+
+export const useReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
+
+/** Runs `task` once the page has fully loaded and the browser is idle. Returns a cancel function. */
+export function afterLoad(task) {
+  let id;
+  const idle = window.requestIdleCallback || ((run) => setTimeout(run, 300));
+  const cancelIdle = window.cancelIdleCallback || clearTimeout;
+  const schedule = () => { id = idle(task, { timeout: 3000 }); };
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
+  return () => {
+    window.removeEventListener('load', schedule);
+    if (id) cancelIdle(id);
+  };
 }
 
 let webglSupport;

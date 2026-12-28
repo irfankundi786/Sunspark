@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { EASE, useMediaQuery } from '../lib/motion';
+import { t } from '../lib/i18n';
 import { Reveal, Section, SectionHeading } from './ui/Reveal';
 
 const TYPES = {
@@ -67,32 +68,32 @@ export const HowItWorks = () => {
 
   return (
     <Section id="how-it-works" aria-labelledby="how-heading" tone="navy">
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-8">
-        <SectionHeading id="how-heading" title="Where the power goes" onNavy>
-          Every system starts the same way: sunlight, panels, inverter, load. What changes is the backup.
+      <div className="relative wrap">
+        <SectionHeading id="how-heading" title={t('Where the power goes')} onNavy>
+          {t('Every system starts the same way: sunlight, panels, inverter, load. What changes is the backup.')}
         </SectionHeading>
 
-        <div className="mt-10 md:mt-14 grid lg:grid-cols-[19rem_1fr] gap-8 lg:gap-14 items-center">
+        <div className="mt-8 md:mt-12 grid lg:grid-cols-[19rem_1fr] gap-8 lg:gap-14 items-center">
           <Reveal>
-            <div role="group" aria-label="System type" className="grid grid-cols-3 lg:grid-cols-1 gap-2 p-1.5 rounded-2xl bg-navy-950/60">
+            <div role="group" aria-label={t('System type')} className="grid grid-cols-3 lg:grid-cols-1 gap-2 p-1.5 rounded-2xl bg-navy-950/60">
               {Object.entries(TYPES).map(([key, { label }]) => (
                 <button
                   key={key}
                   type="button"
                   aria-pressed={type === key}
                   onClick={() => setType(key)}
-                  className={`relative min-h-12 px-3 lg:px-5 rounded-xl font-bold lg:text-lg lg:text-left transition-colors duration-300 ${
+                  className={`relative min-h-12 px-3 lg:px-5 rounded-xl font-bold lg:text-lg lg:text-start transition-colors duration-300 ${
                     type === key ? 'text-navy-900' : 'text-white/85 hover:bg-white/10'
                   }`}
                 >
                   {type === key && <motion.span layoutId="system-type" className="absolute inset-0 rounded-xl bg-solar" transition={{ duration: 0.45, ease: EASE }} />}
-                  <span className="relative">{label}</span>
+                  <span className="relative">{t(label)}</span>
                 </button>
               ))}
             </div>
             <div aria-live="polite" className="mt-6 lg:min-h-64">
-              <p className="text-lg leading-relaxed text-white/85">{active.text}</p>
-              <p className="mt-4 text-white/85"><strong className="text-solar">Suits:</strong> {active.suits}</p>
+              <p className="text-lg leading-relaxed text-white/85">{t(active.text)}</p>
+              <p className="mt-4 text-white/85"><strong className="text-solar">{t('Suits:')}</strong> {t(active.suits)}</p>
             </div>
           </Reveal>
 
@@ -123,8 +124,8 @@ export const HowItWorks = () => {
                     }}
                   >
                     <img src={`/system/${part}.webp`} alt="" width="420" height="420" loading="lazy" style={{ width: `${(layout.size / (layout.size + 30)) * 100}%` }} />
-                    <span className="font-bold text-sm sm:text-base lg:text-lg leading-tight">{name}</span>
-                    <span className="hidden xl:block text-sm text-white/75 leading-snug mt-0.5">{note}</span>
+                    <span className="font-bold text-sm sm:text-base lg:text-lg leading-tight">{t(name)}</span>
+                    <span className="hidden xl:block text-sm text-white/75 leading-snug mt-0.5">{t(note)}</span>
                   </li>
                 );
               })}

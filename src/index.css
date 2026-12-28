@@ -2,8 +2,40 @@
 
 /* `dark:` utilities follow the .dark class set by the header toggle, not the OS setting */
 @custom-variant dark (&:where(.dark, .dark *));
+/* Desktop hero film. index.html sets the class before first paint; Hero.jsx removes it without 3D */
+@custom-variant film (.film &);
 
 /* 1. DESIGN TOKENS (light mode / default) */
+/* Inter and Outfit (SIL Open Font License), served from our own site: no wait for another server */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("/fonts/outfit.woff2") format("woff2");
+  font-weight: 600 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Urdu page only: browsers download these when Urdu letters appear. Noto fonts, SIL Open Font License */
+@font-face {
+  font-family: "Urdu Heading";
+  src: url("/fonts/nastaliq-urdu.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Urdu Text";
+  src: url("/fonts/naskh-arabic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
 /* System fonts resized to match the web fonts, so text does not re-wrap when those arrive */
 @font-face {
   font-family: "Outfit Fallback";
@@ -93,8 +125,17 @@
 /* 3. BASE */
 @layer base {
   html {
+    /* One content width for the header, hero, every section and the footer */
+    --wrap: 80rem;
+    --section-space: 3.5rem;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem; /* keeps section headings clear of the sticky header */
+    scroll-padding-top: 4.5rem; /* height of the sticky header */
+  }
+  @media (width >= 48rem) {
+    html { --section-space: 5rem; }
+  }
+  @media (width >= 96rem) {
+    html { --wrap: 92rem; }
   }
   body {
     background-color: var(--color-surface);
@@ -117,6 +158,15 @@
 }
 
 /* 4. SHARED PIECES */
+@utility wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
 @layer components {
   .btn-solar, .btn-glass {
     position: relative;
@@ -281,7 +331,7 @@
 }
 
 /* 5. DARK SURFACES */
-.hero-sky {
+@utility hero-sky {
   background:
     radial-gradient(60% 60% at 76% 66%, rgb(255 160 60 / 0.34), transparent 70%),
     linear-gradient(180deg, #040a17 0%, var(--color-navy-900) 45%, #203a61 100%);
@@ -324,6 +374,9 @@ section:nth-of-type(even) > .aurora { scale: -1 1; }
 .dark .aurora-night { display: block; opacity: 0.6; }
 /* In the dark every section fades out to the same night colour, so there are no seams */
 .dark .section-navy, .dark .section-soft { background: linear-gradient(180deg, var(--color-surface), #0a1830 22%, #0a1830 78%, var(--color-surface)); }
+/* Same space above and below every section. The next sheet covers 3rem, so that is added back */
+.section { padding-block: var(--section-space); }
+.section:has(+ .sheet) { padding-bottom: calc(var(--section-space) + 3rem); }
 /* A light section sliding over the navy one before it */
 .sheet {
   margin-top: -3rem;
@@ -351,6 +404,30 @@ section:nth-of-type(even) > .aurora { scale: -1 1; }
 [data-inview="true"] .ambient { animation-play-state: running; }
 
 /* 6. DETAILS */
+/* Hero entrance: plain CSS, so the headline is moving before JavaScript has loaded */
+.hero-word { animation: hero-word 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.hero-rise { animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes hero-word { from { transform: translateY(105%); } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(18px); } }
+/* Hero film captions: one at a time, over the pinned stage */
+html:not(.film) .shot-scene { display: none; }
+.film .shot {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 5rem;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 2.5rem;
+  /* Leaving is quick. Arriving waits for it, so two captions are never on screen together */
+  transition: opacity 0.18s ease-in, translate 0.18s ease-in, visibility 0s 0.18s;
+}
+.film .shot[data-at="past"] { translate: 0 -2.5rem; }
+.film .shot[data-at="now"] { opacity: 1; visibility: visible; translate: 0 0; transition: opacity 0.45s ease-out 0.2s, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, visibility 0s 0.2s; }
 /* Dots travelling along a path; the offset matches one dash period, so the loop is seamless */
 .flow-line {
   stroke-dasharray: 0.1 38;
@@ -390,8 +467,26 @@ section:nth-of-type(even) > .aurora { scale: -1 1; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero-sun, .aurora, .flow-line, .logo-light, .sun-ride, .photo-in { animation: none; }
+  .hero-sun, .aurora, .flow-line, .logo-light, .sun-ride, .photo-in, .hero-word, .hero-rise { animation: none; }
   .btn-solar, .btn-glass, .btn-solar::before, .team-card, .team-card img, .team-text { transition: none; }
   .btn-solar:hover, .btn-glass:hover, .btn-solar:hover::before { transform: none; }
   .btn-solar::before { display: none; }
 }
+
+/* 7. URDU: right to left, tall joined letters. Customer reviews and the logo stay English (lang="en"). */
+:root:lang(ur) {
+  --font-sans: "Urdu Text", "Inter", "Inter Fallback", sans-serif;
+  --font-display: "Urdu Heading", "Outfit", "Outfit Fallback", sans-serif;
+  /* Nastaliq is drawn larger than Latin and needs more room between lines */
+  --text-2xl: 1.3rem;
+  --text-3xl: 1.6rem;
+  --text-4xl: 1.9rem;
+  --text-5xl: 2.3rem;
+  --text-6xl: 2.7rem;
+}
+:lang(ur) { letter-spacing: 0; }
+:lang(ur):is(h1, h2, h3, .font-display) { line-height: 2; }
+:lang(ur):is(p, li, dd, dt, blockquote, label) { line-height: 1.85; }
+#hero-heading:lang(ur) { font-size: clamp(2rem, 4vw, 3.6rem); line-height: 2; }
+.hero-word:lang(ur) { animation-name: hero-rise; }
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-left, .lucide-chevron-right) { scale: -1 1; }

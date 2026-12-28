@@ -7,6 +7,11 @@ const DEFAULT_FROM = "SunSpark Website <onboarding@resend.dev>";
 const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const line = (value, max) => text(value, max).replace(/[\r\n\t]+/g, " ");
 
+// The browser always sends a base64 JPEG (src/lib/photo.js); "/9j/" is how every JPEG file begins
+const MAX_PHOTO = 2_200_000;
+const isPhoto = (value) =>
+  typeof value === "string" && value.length <= MAX_PHOTO && value.startsWith("/9j/") && /^[A-Za-z0-9+/]+={0,2}$/.test(value);
+
 export function parseLead(body) {
   const lead = {
     name: line(body?.name, 80),
@@ -14,13 +19,15 @@ export function parseLead(body) {
     email: line(body?.email, 120),
     service: line(body?.service, 60),
     message: text(body?.message, 2000),
-    source: SOURCES[body?.source]
+    source: SOURCES[body?.source],
+    photo: body?.photo || null
   };
   const digits = lead.phone.replace(/\D/g, "").length;
   const phoneOk = /^[+\d][\d\s()-]*$/.test(lead.phone) && digits >= 10 && digits <= 15;
   const emailOk = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(lead.email);
 
   if (lead.name.length < 2 || !lead.source) return null;
+  if (lead.photo && !isPhoto(lead.photo)) return null;
   if (!phoneOk || (lead.email && !emailOk)) return null;
   return lead;
 }
@@ -42,6 +49,7 @@ export async function handleLead({ method, origin, host, ip, body }, env) {
     ["Email", lead.email],
     ["Interested in", lead.service],
     ["Source", lead.source],
+    ["Photo", lead.photo && "attached"],
     ["Message", lead.message && `\n${lead.message}`]
   ];
   try {
@@ -54,7 +62,8 @@ export async function handleLead({ method, origin, host, ip, body }, env) {
         subject: `New solar enquiry: ${lead.name}`,
         // Plain text only, so visitor input can never be rendered as HTML
         text: details.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join("\n"),
-        ...(lead.email && { reply_to: lead.email })
+        ...(lead.email && { reply_to: lead.email }),
+        ...(lead.photo && { attachments: [{ filename: "electricity-bill.jpg", content: lead.photo }] })
       }),
       signal: AbortSignal.timeout(15_000)
     });

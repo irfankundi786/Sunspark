@@ -7,7 +7,7 @@ Website of SunSpark Solar Solution: React 18, Vite 5, Tailwind CSS 4 and a Three
 ```
 npm install
 npm run dev       # http://localhost:3000
-npm test          # lead handling and calculator tests
+npm test          # lead handling, calculator and Urdu tests
 npm run build     # production files in dist/
 npm run preview   # serve the production build
 ```
@@ -20,17 +20,19 @@ Project Settings > Environment Variables, then redeploy.
 | Name | Needed for | Without it |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | AI replies in the chatbot | The chatbot offers the FAQ answers and WhatsApp |
-| `RESEND_API_KEY`, `LEAD_TO_EMAIL` | Emailing enquiries from our own backend | Enquiries go to the Web3Forms inbox |
+| `RESEND_API_KEY`, `LEAD_TO_EMAIL` | Emailing enquiries from our own backend | Enquiries go to the Web3Forms inbox, without the electricity bill photo |
 | `LEAD_FROM_EMAIL` | Sending from your own domain | Resend's test sender, which only reaches your own Resend address |
 
 These are server-side only. Never add a `VITE_` prefix: that publishes the value to every visitor.
 
 ## Where things are
 
-- `src/data/site.js`: page text, contact details, products, projects, team and FAQ
+- `src/data/site.js`: page text, contact details, products, projects, reviews, net billing facts, panel figures, team and FAQ
+- `src/data/ur.js`: the Urdu version (`/ur/`), one line per English text; `npm test` lists any text without Urdu
 - `src/components/`: one file per section; `hero/` is the 3D scene and `calculator/` the five calculators
 - `src/lib/solarEstimate.js`: calculator formulas and assumptions
 - `server/` and `api/`: chatbot and enquiry backend, shared by Vercel and the local server
+- `server/prerender.js`: after each build, writes the finished pages into `dist/index.html` and `dist/ur/index.html` for speed and search engines
 - `tools/renders/`: draws the illustrations in `public/solutions` and `public/system`
 - `originals/`: full-size source images, not used by the site
 
