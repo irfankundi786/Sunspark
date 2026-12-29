@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { createContext, useContext } from 'react';
 import { motion } from 'motion/react';
 import { MessageCircle, Minus, Plus } from 'lucide-react';
 import { EASE } from '../../lib/motion';
@@ -112,16 +112,28 @@ export const Rows = ({ rows }) => (
   </dl>
 );
 
+/** What the visitor told the other calculators, so the team can quote without asking again. */
+export const LeadDetails = createContext({ city: '', setCity: () => {}, lines: [] });
+
 /** `share` lists the [name, value] lines that go into the WhatsApp message under the main figure. */
-export const Result = ({ label, value, format, note, ask, action, share = [], children }) => (
+export const Result = ({ label, value, format, note, ask, action, share = [], children }) => {
+  const { city, setCity, lines } = useContext(LeadDetails);
+  const more = [...lines, city.trim() && t('My city: {city}', { city: city.trim() })].filter(Boolean);
+  const message = [ask, '', `*${label}: ${format(value)}*`, ...share.map(([name, line]) => `- ${name}: ${line}`), ...(more.length ? ['', ...more] : [])].join('\n');
+  return (
   <>
     <p className="text-white/80 text-lg">{label}</p>
     <p className="font-display text-5xl md:text-6xl font-extrabold tracking-tight text-solar mt-1 mb-7"><AnimatedNumber value={value} format={format} /></p>
     {children}
     <p className="text-sm text-white/75 mt-6 leading-relaxed">{note}</p>
-    <div className="mt-6 flex flex-wrap gap-3">
+    <label htmlFor="calc-city" className="block mt-6 mb-2 font-semibold">{t('Your city')} <span className="font-normal text-white/75">({t('optional')})</span></label>
+    <input
+      id="calc-city" type="text" autoComplete="address-level2" maxLength={60} value={city} onChange={(e) => setCity(e.target.value)}
+      className="w-full sm:max-w-xs h-12 px-4 rounded-xl bg-white/10 border-2 border-white/45 hover:border-white/70 focus:border-solar text-white font-semibold transition-colors"
+    />
+    <div className="mt-4 flex flex-wrap gap-3">
       <a
-        href={whatsappLink([ask, '', `*${label}: ${format(value)}*`, ...share.map(([name, line]) => `- ${name}: ${line}`)].join('\n'))}
+        href={whatsappLink(message)}
         target="_blank" rel="noopener noreferrer" className="btn-solar px-6 py-3"
       >
         <MessageCircle className="w-5 h-5" aria-hidden="true" /> {t('Send this result on WhatsApp')}
@@ -129,7 +141,8 @@ export const Result = ({ label, value, format, note, ask, action, share = [], ch
       {action}
     </div>
   </>
-);
+  );
+};
 
 export const Waiting = ({ icon: Icon, title, children }) => (
   <div className="text-center max-w-sm mx-auto">

@@ -3,10 +3,12 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowDown, ChevronDown } from 'lucide-react';
 import { EASE } from '../lib/motion';
 import { isUrdu, t } from '../lib/i18n';
-import { TOOLS } from './calculator/tools';
+import { LeadDetails } from './calculator/parts';
+import { detailsFor, TOOLS } from './calculator/tools';
 import { Reveal, Section, SectionHeading } from './ui/Reveal';
 
 const START = {
+  city: '',
   bill: 15000, units: '', systemKw: 5,
   panelWatts: 550,
   costPerUnit: '',
@@ -93,7 +95,7 @@ export const Calculator = () => {
               {summary && (
                 <button
                   type="button" onClick={() => answerRef.current.scrollIntoView({ block: 'start' })}
-                  className="lg:hidden sticky bottom-6 z-10 mt-6 min-h-14 max-w-[calc(100%-3.5rem)] px-5 rounded-2xl bg-navy-900 dark:bg-navy-700 text-white font-bold flex items-center gap-2.5 shadow-[0_12px_30px_-8px_rgb(2_8_20/0.7)] ring-1 ring-white/20"
+                  className="lg:hidden sticky bottom-[calc(1.5rem+var(--bar))] z-10 mt-6 min-h-14 max-w-[calc(100%-3.5rem)] px-5 rounded-2xl bg-navy-900 dark:bg-navy-700 text-white font-bold flex items-center gap-2.5 shadow-[0_12px_30px_-8px_rgb(2_8_20/0.7)] ring-1 ring-white/20"
                 >
                   {summary} <ArrowDown className="w-4 h-4 text-solar" aria-hidden="true" /><span className="sr-only">{t('See the full result')}</span>
                 </button>
@@ -101,7 +103,9 @@ export const Calculator = () => {
             </div>
             <div ref={answerRef} aria-live="polite" className="scroll-mt-24 on-navy answer spot lg:sticky lg:top-24 text-white rounded-[2rem] p-6 sm:p-10 flex flex-col justify-center min-h-80 lg:min-h-[30rem]">
               <motion.div key={toolId} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
-                <tool.Answer s={state} set={set} open={open} />
+                <LeadDetails.Provider value={{ city: state.city, setCity: (city) => set({ city }), lines: detailsFor(toolId, state) }}>
+                  <tool.Answer s={state} set={set} open={open} />
+                </LeadDetails.Provider>
               </motion.div>
             </div>
           </div>

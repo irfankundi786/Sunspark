@@ -35,7 +35,7 @@ export default {
   'SunSpark Solar Solution': 'SunSpark سولر سلوشن',
   'SunSpark Solar Solution, back to top': 'SunSpark سولر سلوشن، صفحے کے شروع میں جائیں',
   'SunSpark on {name}': '{name} پر SunSpark',
-  'Solar for homes, businesses, tube-wells and chakis.': 'گھر، کاروبار، ٹیوب ویل اور چکی کے لیے سولر۔',
+  'Solar for homes, businesses, tube-wells and chakis in Dera Ismail Khan and Islamabad.': 'ڈیرہ اسماعیل خان اور اسلام آباد میں گھر، کاروبار، ٹیوب ویل اور چکی کے لیے سولر۔',
   '28 December 2026': '28 دسمبر 2026',
   '30 July 2025': '30 جولائی 2025',
   '1 August 2025': '1 اگست 2025',
@@ -60,7 +60,7 @@ export default {
 
   // About
   'Solar planned around how you use power': 'آپ کی ضرورت کے مطابق سولر',
-  'SunSpark Solar Solution supplies and installs solar systems in Pakistan, from a single rooftop to a working farm.': 'SunSpark سولر سلوشن پاکستان میں سولر سسٹم فراہم اور نصب کرتا ہے، ایک گھر کی چھت سے لے کر پورے فارم تک۔',
+  'SunSpark Solar Solution supplies and installs solar systems in Dera Ismail Khan (DIK), Islamabad and other parts of Pakistan, from a single rooftop to a working farm.': 'SunSpark سولر سلوشن ڈیرہ اسماعیل خان، اسلام آباد اور پاکستان کے دیگر علاقوں میں سولر سسٹم فراہم اور نصب کرتا ہے، ایک گھر کی چھت سے لے کر پورے فارم تک۔',
   '{name}, CEO of SunSpark, standing beside the company banner': 'SunSpark کے سی ای او {name} کمپنی کے بینر کے ساتھ کھڑے ہیں',
   'Sized from real numbers': 'سائز اصل حساب سے',
   'We start with your bill, your appliances or motor, and the space you have.': 'ہم آپ کے بل، آلات یا موٹر، اور دستیاب جگہ سے شروع کرتے ہیں۔',
@@ -71,7 +71,7 @@ export default {
   'People you can visit': 'ہمارے دفتر تشریف لائیں',
   'Head office': 'مرکزی دفتر',
   'Regional office': 'علاقائی دفتر',
-  'Al-Rasheed Market Shop#10 DIK': 'الرشید مارکیٹ، دکان نمبر 10، ڈیرہ اسماعیل خان',
+  'Al-Rasheed Market, Shop #10, Dera Ismail Khan': 'الرشید مارکیٹ، دکان نمبر 10، ڈیرہ اسماعیل خان',
   'Jinnah Avenue, Blue Area, Islamabad': 'جناح ایونیو، بلیو ایریا، اسلام آباد',
 
   // Services
@@ -239,6 +239,16 @@ export default {
   'Calculators': 'کیلکولیٹر',
   'How this is worked out': 'یہ حساب کیسے لگایا گیا',
   'See the full result': 'پورا نتیجہ دیکھیں',
+  'Your city': 'آپ کا شہر',
+  'My city: {city}': 'میرا شہر: {city}',
+  'My monthly bill: {bill} for {units} units': 'میرا ماہانہ بل: {bill}، یونٹ: {units}',
+  'My appliances:': 'میرے گھر کی چیزیں:',
+  'Hi! My monthly bill is about {bill}. I would like advice on a solar system.': 'السلام علیکم! میرا ماہانہ بل تقریباً {bill} ہے۔ مجھے سولر سسٹم کے بارے میں مشورہ چاہیے۔',
+  'No bill with you? Ask on WhatsApp': 'بل پاس نہیں؟ واٹس ایپ پر پوچھیں',
+  'Get quote': 'قیمت لیں',
+  'Quick contact': 'فوری رابطہ',
+  'Call': 'کال کریں',
+  'Hi! I would like to know more about solar for my property.': 'السلام علیکم! میں اپنی جگہ کے لیے سولر کے بارے میں جاننا چاہتا/چاہتی ہوں۔',
   'Send this result on WhatsApp': 'یہ نتیجہ واٹس ایپ پر بھیجیں',
   'Rs.': 'روپے',
   'Rs. {n}': '{n} روپے',

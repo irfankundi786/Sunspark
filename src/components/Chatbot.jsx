@@ -168,7 +168,7 @@ export default function Chatbot() {
   );
 
   return (
-    <div className={`fixed bottom-6 end-6 z-[100] font-sans transition-[translate,opacity] duration-300 ${tucked && !isOpen ? 'max-lg:translate-y-24 max-lg:opacity-0 focus-within:translate-y-0! focus-within:opacity-100!' : ''}`}>
+    <div data-place="chatbot" data-chat={isOpen ? 'open' : 'closed'} className={`fixed bottom-[calc(1.5rem+var(--bar))] end-6 z-[100] font-sans transition-[translate,opacity] duration-300 ${tucked && !isOpen ? 'max-lg:translate-y-24 max-lg:opacity-0 focus-within:translate-y-0! focus-within:opacity-100!' : ''}`}>
       <AnimatePresence>
         {isOpen && (
           <motion.div

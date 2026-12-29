@@ -6,7 +6,7 @@ export const PHONES = [
 ];
 export const EMAIL = 'dik.sunspark@gmail.com';
 export const OFFICES = [
-  { label: 'Head office', address: 'Al-Rasheed Market Shop#10 DIK', map: 'Al-Rasheed Market, Dera Ismail Khan, Pakistan' },
+  { label: 'Head office', address: 'Al-Rasheed Market, Shop #10, Dera Ismail Khan', map: 'Al-Rasheed Market, Dera Ismail Khan, Pakistan' },
   { label: 'Regional office', address: 'Jinnah Avenue, Blue Area, Islamabad', map: 'Jinnah Avenue, Blue Area, Islamabad, Pakistan' },
 ];
 export const SOCIAL = [

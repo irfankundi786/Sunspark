@@ -7,12 +7,12 @@ import { t } from '../lib/i18n';
 import { useMediaQuery, useReducedMotion } from '../lib/motion';
 import { Reveal, Section, SectionHeading } from './ui/Reveal';
 
-// Each service has its own time of day
+// Each service has its own time of day. The variables are the lighter dark-mode shades in index.css
 const SKIES = [
-  'radial-gradient(60% 70% at 74% 30%, #ffb45a80, transparent 70%), linear-gradient(150deg, #142b52, #3a4f7a)',
-  'radial-gradient(60% 70% at 74% 20%, #8fd0ff73, transparent 70%), linear-gradient(150deg, #0c2a55, #1f5f9c)',
-  'radial-gradient(60% 70% at 74% 20%, #ffe28a66, transparent 70%), linear-gradient(150deg, #0b2f33, #2b6b52)',
-  'radial-gradient(60% 70% at 74% 30%, #ffcf6b73, transparent 70%), linear-gradient(150deg, #2c2140, #7a4a3a)',
+  'radial-gradient(60% 70% at 74% 30%, #ffb45a80, transparent 70%), linear-gradient(150deg, var(--sky-home, #142b52), #3a4f7a)',
+  'radial-gradient(60% 70% at 74% 20%, #8fd0ff73, transparent 70%), linear-gradient(150deg, var(--sky-shop, #0c2a55), #1f5f9c)',
+  'radial-gradient(60% 70% at 74% 20%, #ffe28a66, transparent 70%), linear-gradient(150deg, var(--sky-farm, #0b2f33), #2b6b52)',
+  'radial-gradient(60% 70% at 74% 30%, #ffcf6b73, transparent 70%), linear-gradient(150deg, var(--sky-mill, #2c2140), #7a4a3a)',
 ];
 
 /** On desktop the cards pin and stack; earlier ones shrink back as the next arrives. */

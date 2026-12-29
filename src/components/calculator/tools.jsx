@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BatteryCharging, PiggyBank, ReceiptText, SunMedium, Wallet } from 'lucide-react';
+import { ArrowRight, BatteryCharging, MessageCircle, PiggyBank, ReceiptText, SunMedium, Wallet } from 'lucide-react';
 import {
   applianceUse, backupHours, estimateSolar, INVERTER_HEADROOM, projectBudget, runningCost, sizeSystem,
   SUN_HOURS_PER_DAY, SYSTEM_EFFICIENCY, USABLE_BATTERY,
@@ -21,6 +21,17 @@ const unitCost = (s) => Number(s.costPerUnit) || savingsOf(s)?.costPerUnit || 0;
 const SystemSlider = ({ s, set }) => (
   <Slider id="calc-size" label={t('Solar system size')} value={s.systemKw} display={kw(s.systemKw)} min={2} max={MAX_KW} step={1} onChange={(systemKw) => set({ systemKw })} />
 );
+
+/** Answers from the shared state that this tool's own WhatsApp message does not already contain. */
+export const detailsFor = (toolId, s) => {
+  const lines = [];
+  if (toolId !== 'savings' && Number(s.units) > 0) lines.push(t('My monthly bill: {bill} for {units} units', { bill: rs(s.bill), units: s.units }));
+  if (toolId === 'size' || toolId === 'expense') {
+    const used = s.appliances.filter(({ qty, watts, hours }) => qty > 0 && watts > 0 && hours > 0);
+    lines.push(t('My appliances:'), ...used.map(({ name, qty, watts, hours }) => `- ${qty} × ${t(name)} (${watts} ${t('W')}, ${hours} ${t('h/day')})`));
+  }
+  return lines;
+};
 
 // Each tool has a `Form` and an `Answer`. All five read and write the same state,
 // so a size or saving found in one carries into the others. Tools with a long form also
@@ -45,7 +56,9 @@ export const TOOLS = [
     ),
     Answer: ({ s, open }) => {
       const r = savingsOf(s);
-      if (!r) return <Waiting icon={PiggyBank} title={t('Add your units to see the saving')}>{t('The estimate uses your own cost per unit, so have your latest bill ready.')}</Waiting>;
+      if (!r) return <Waiting icon={PiggyBank} title={t('Add your units to see the saving')}>{t('The estimate uses your own cost per unit, so have your latest bill ready.')}
+          <a href={whatsappLink(t('Hi! My monthly bill is about {bill}. I would like advice on a solar system.', { bill: rs(s.bill) }))} target="_blank" rel="noopener noreferrer" className="btn-glass mt-6 px-6 py-3"><MessageCircle className="w-5 h-5" aria-hidden="true" /> {t('No bill with you? Ask on WhatsApp')}</a>
+        </Waiting>;
       const rows = [
         [t('Savings per month'), rs(r.monthlySavings)],
         [t('Units generated per month'), units(r.monthlyGeneration, 0)],

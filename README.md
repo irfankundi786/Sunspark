@@ -22,8 +22,10 @@ Project Settings > Environment Variables, then redeploy.
 | `GEMINI_API_KEY` | AI replies in the chatbot | The chatbot offers the FAQ answers and WhatsApp |
 | `RESEND_API_KEY`, `LEAD_TO_EMAIL` | Emailing enquiries from our own backend | Enquiries go to the Web3Forms inbox, without the electricity bill photo |
 | `LEAD_FROM_EMAIL` | Sending from your own domain | Resend's test sender, which only reaches your own Resend address |
+| `VITE_GA_ID` | Visitor statistics in Google Analytics | No statistics are collected |
 
-These are server-side only. Never add a `VITE_` prefix: that publishes the value to every visitor.
+`VITE_GA_ID` is public by design. Read the note in `.env.example` about "Outbound clicks" before using it.
+All the others are server-side only. Never add a `VITE_` prefix to them: that publishes the value to every visitor.
 
 ## Where things are
 

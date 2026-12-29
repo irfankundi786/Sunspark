@@ -49,7 +49,7 @@ export const Footer = ({ onEnquire }) => (
       <div className="grid grid-cols-2 lg:grid-cols-[1.25fr_1.15fr_0.8fr_1.2fr] gap-x-6 gap-y-10 lg:gap-x-12 xl:gap-x-16 items-start">
         <div className="max-lg:col-span-2">
           <a href="#home" aria-label={t('SunSpark Solar Solution, back to top')} className="inline-block text-white"><Logo large /></a>
-          <p className="mt-5 max-w-xs leading-relaxed">{t('Solar for homes, businesses, tube-wells and chakis.')}</p>
+          <p className="mt-5 max-w-xs leading-relaxed">{t('Solar for homes, businesses, tube-wells and chakis in Dera Ismail Khan and Islamabad.')}</p>
           <ul className="mt-6 flex gap-3">
             {SOCIAL.map(({ label, href }) => {
               const Icon = ICONS[label];

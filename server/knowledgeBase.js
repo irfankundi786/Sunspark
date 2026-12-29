@@ -3,7 +3,7 @@
 export const KNOWLEDGE_BASE = {
   company: {
     name: "SunSpark Solar Solution",
-    headOffice: "Al-Rasheed Market Shop#10 DIK",
+    headOffice: "Al-Rasheed Market, Shop #10, Dera Ismail Khan",
     regionalOffice: "Jinnah Avenue, Blue Area, Islamabad",
     phones: ["0344-2441880", "0316 0099365"],
     whatsapp: "0344-2441880",

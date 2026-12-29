@@ -4,8 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 
 const SITE = 'https://sunspark-pk.vercel.app/';
-const URDU_TITLE = 'سن سپارک سولر سلوشن | پاکستان میں سولر سسٹم کی تنصیب';
-const URDU_DESCRIPTION = 'گھر، کاروبار، ٹیوب ویل اور چکی کے لیے سولر پینل، انورٹر، بیٹری اور تنصیب۔ مفت کیلکولیٹر اور اصل پروجیکٹس کی تصاویر۔';
+const URDU_TITLE = 'ڈیرہ اسماعیل خان اور اسلام آباد میں سولر سسٹم کی تنصیب | سن سپارک';
+const URDU_DESCRIPTION = 'سن سپارک سولر سلوشن: ڈیرہ اسماعیل خان اور اسلام آباد میں گھر، کاروبار، ٹیوب ویل اور چکی کے لیے سولر پینل، انورٹر، بیٹری اور تنصیب۔';
 
 /** The head of the Urdu page: language, direction, titles, address and font. */
 function urduHead(html) {

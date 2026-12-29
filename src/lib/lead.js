@@ -1,3 +1,5 @@
+import { track } from './track.js';
+
 // Same rule as server/lead.js: 10 to 15 digits, with optional spaces, dashes and +
 export function isValidPhone(value) {
   const phone = value.trim();
@@ -29,6 +31,12 @@ const BACKUP_FOR = ['not_configured', 'upstream_error'];
  * Rejected and rate-limited leads throw an Error with a short code and are never retried elsewhere.
  */
 export async function submitLead(lead) {
+  const result = await deliver(lead);
+  track('generate_lead', { place: lead.source });
+  return result;
+}
+
+async function deliver(lead) {
   try {
     await submitToBackend(lead);
     return { photoSent: true };

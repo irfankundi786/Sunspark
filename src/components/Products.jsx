@@ -34,7 +34,7 @@ const PARTS = OTHER_PRODUCTS.filter(({ name }) => name !== 'Lithium batteries');
 
 const ProductCard = ({ title, image: { className = '', ...image }, text, tags, ask }) => (
   <Tilt className="rounded-[2rem]">
-    <article className="on-navy spot group relative h-full flex flex-col rounded-[2rem] overflow-hidden bg-linear-to-b from-navy-700 to-navy-950 text-white ring-1 ring-white/10">
+    <article className="on-navy spot group relative h-full flex flex-col rounded-[2rem] overflow-hidden bg-linear-to-b from-navy-700 to-navy-950 dark:from-[#2a4d7d] dark:to-[#1a3660] text-white ring-1 ring-white/10">
       <div className="product-stage h-72 sm:h-80 p-7 flex items-center justify-center">
         <img {...image} alt={t(image.alt)} loading="lazy" className={`max-h-full w-auto max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-105 ${className}`} />
       </div>

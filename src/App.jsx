@@ -8,6 +8,7 @@ import { flushSync } from 'react-dom';
 import { MotionConfig } from 'motion/react';
 import { t } from './lib/i18n.js';
 import { afterLoad, trackSpotlight } from './lib/motion.js';
+import { startTracking } from './lib/track.js';
 
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
@@ -24,6 +25,7 @@ import { NetBilling } from './components/NetBilling.jsx';
 import { Faq } from './components/Faq.jsx';
 import { Contact } from './components/Contact.jsx';
 import { Footer } from './components/Footer.jsx';
+import { ContactBar } from './components/ContactBar.jsx';
 
 // Not needed for the first screen, so it loads just after it
 const Chatbot = lazy(() => import('./components/Chatbot.jsx'));
@@ -40,6 +42,7 @@ export default function App() {
   useEffect(() => afterLoad(() => setChatReady(true)), []);
 
   useEffect(trackSpotlight, []);
+  useEffect(startTracking, []);
 
   // The new theme opens as a circle from the button; browsers without view transitions just switch
   const toggleTheme = (e) => {
@@ -85,6 +88,7 @@ export default function App() {
         <Contact service={service} setService={setService} />
       </main>
       <Footer onEnquire={setService} />
+      <ContactBar />
       {chatReady && <Suspense fallback={null}><Chatbot /></Suspense>}
     </MotionConfig>
   );

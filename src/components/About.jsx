@@ -37,7 +37,7 @@ export const About = () => (
   <Section id="about" aria-labelledby="about-heading" tone="light" sheet>
     <div className="wrap">
       <SectionHeading id="about-heading" title={t('Solar planned around how you use power')} className="mb-8 md:mb-12">
-        {t('SunSpark Solar Solution supplies and installs solar systems in Pakistan, from a single rooftop to a working farm.')}
+        {t('SunSpark Solar Solution supplies and installs solar systems in Dera Ismail Khan (DIK), Islamabad and other parts of Pakistan, from a single rooftop to a working farm.')}
       </SectionHeading>
 
       <div className="spots grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
