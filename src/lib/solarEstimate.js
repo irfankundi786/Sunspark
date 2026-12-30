@@ -3,28 +3,16 @@ export const SUN_HOURS_PER_DAY = 5;
 export const SYSTEM_EFFICIENCY = 0.75;
 const DAYS_PER_MONTH = 30;
 
-/**
- * Rough estimate from the visitor's own electricity bill.
- * No tariff, system price or payback period is assumed.
- */
-export function estimateSolar({ monthlyBill, monthlyUnits, systemKw }) {
-  const generation = systemKw * SUN_HOURS_PER_DAY * SYSTEM_EFFICIENCY * DAYS_PER_MONTH;
-  const unitsCovered = Math.min(generation, monthlyUnits);
-  const costPerUnit = monthlyBill / monthlyUnits;
-  return {
-    costPerUnit,
-    monthlyGeneration: Math.round(generation),
-    coverage: Math.round((unitsCovered / monthlyUnits) * 100),
-    monthlySavings: Math.round(unitsCovered * costPerUnit),
-    annualSavings: Math.round(unitsCovered * costPerUnit * 12),
-  };
-}
-
+/** Units (kWh) a system of this size makes in an average month. */
+export const monthlyUnitsFrom = (systemKw) => systemKw * SUN_HOURS_PER_DAY * SYSTEM_EFFICIENCY * DAYS_PER_MONTH;
 
 /** Inverter headroom above the load that could run at the same moment. */
 export const INVERTER_HEADROOM = 1.25;
-/** Share of a lithium battery's rated energy normally used, after conversion losses. */
+/** Share of a lithium battery's rated energy that reaches the appliances: about 90% depth, less the losses below. */
 export const USABLE_BATTERY = 0.8;
+/** Losses on the way into the battery, and on the way out through the battery and inverter. */
+export const CHARGE_EFFICIENCY = 0.95;
+export const DISCHARGE_EFFICIENCY = 0.95 * 0.94;
 
 /** Energy use of a list of { name, qty, watts, hours }. */
 export function applianceUse(appliances) {

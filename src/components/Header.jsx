@@ -6,6 +6,7 @@ import { QUOTE_LINK, SOLAR_WALLET_URL } from '../lib/contact';
 import { isUrdu, t } from '../lib/i18n';
 import { PHONES } from '../data/site';
 import { EASE } from '../lib/motion';
+import { currentProject, otherLanguageLink, sectionLink } from '../lib/page';
 
 const NAV_LINKS = [
   'Home', 'About', 'Services', 'Products', 'Projects', 'FAQ', 'Contact',
@@ -15,7 +16,7 @@ const externalProps = { target: '_blank', rel: 'noopener noreferrer' };
 
 /** The section crossing the middle of the screen. */
 function useActiveSection() {
-  const [active, setActive] = useState('home');
+  const [active, setActive] = useState(currentProject() ? 'projects' : 'home');
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
@@ -48,7 +49,7 @@ const DesktopNav = ({ active }) => {
         return (
           <a
             key={label}
-            href={href}
+            href={sectionLink(href)}
             aria-current={isActive ? 'true' : undefined}
             onPointerEnter={() => setHovered(label)}
             onFocus={() => setHovered(label)}
@@ -93,7 +94,7 @@ const roundButton = 'w-11 h-11 flex items-center justify-center rounded-full bg-
 const LanguageLink = () => {
   const urdu = isUrdu();
   return (
-    <a href={urdu ? '/' : '/ur/'} hrefLang={urdu ? 'en' : 'ur'} lang={urdu ? 'en' : 'ur'} aria-label={urdu ? 'English' : 'اردو میں پڑھیں'} className={`${roundButton} font-bold ${urdu ? 'text-sm' : 'text-base'}`}>
+    <a href={otherLanguageLink()} hrefLang={urdu ? 'en' : 'ur'} lang={urdu ? 'en' : 'ur'} aria-label={urdu ? 'English' : 'اردو میں پڑھیں'} className={`${roundButton} font-bold ${urdu ? 'text-sm' : 'text-base'}`}>
       {urdu ? 'EN' : 'اردو'}
     </a>
   );
@@ -182,7 +183,7 @@ export const Header = ({ darkMode, onToggleTheme }) => {
         <motion.span className="absolute inset-x-0 -bottom-px h-px origin-left rtl:origin-right bg-solar" style={{ scaleX: scrollYProgress }} />
       </div>
       <div className={`relative z-10 flex justify-between items-center gap-3 wrap h-20 transition-transform duration-500 ease-out ${solid ? '-translate-y-1' : ''}`}>
-        <a href="#home" className="shrink-0 transition-transform duration-500 ease-out hover:scale-[1.03]" onClick={() => setIsMenuOpen(false)}>
+        <a href={sectionLink('#home')} className="shrink-0 transition-transform duration-500 ease-out hover:scale-[1.03]" onClick={() => setIsMenuOpen(false)}>
           <Logo />
         </a>
 
@@ -227,7 +228,7 @@ export const Header = ({ darkMode, onToggleTheme }) => {
               {NAV_LINKS.map(({ label, id, href }) => (
                 <motion.li key={label} variants={itemMotion}>
                   <a
-                    href={href}
+                    href={sectionLink(href)}
                     onClick={() => setIsMenuOpen(false)}
                     aria-current={id === active ? 'true' : undefined}
                     className={`flex items-center justify-between min-h-14 font-display font-bold text-[1.7rem] border-b border-white/12 transition-colors ${id === active ? 'text-solar' : 'text-white hover:text-solar'}`}

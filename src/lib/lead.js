@@ -22,11 +22,12 @@ async function submitToWeb3Forms({ website, source, photo, ...lead }) {
   if (!data.success) throw new Error('failed');
 }
 
-// Email is not set up yet, or the email provider refused the message
-const BACKUP_FOR = ['not_configured', 'upstream_error'];
+// Our own server read the enquiry and turned it down. Every other failure (email not set up, server down,
+// timeout, photo too large) goes to the backup: a rare double enquiry is better than a lost customer.
+const REFUSED = ['invalid_request', 'rate_limited', 'forbidden'];
 
 /**
- * Sends a lead from the contact form or the chatbot to the business inbox.
+ * Sends a lead from the contact form, a calculator or the chatbot to the business inbox.
  * Resolves to { photoSent }, which is false when only the backup could deliver.
  * Rejected and rate-limited leads throw an Error with a short code and are never retried elsewhere.
  */
@@ -41,7 +42,7 @@ async function deliver(lead) {
     await submitToBackend(lead);
     return { photoSent: true };
   } catch (error) {
-    if (!BACKUP_FOR.includes(error.message)) throw error;
+    if (REFUSED.includes(error.message)) throw error;
     await submitToWeb3Forms(lead);
     return { photoSent: !lead.photo };
   }

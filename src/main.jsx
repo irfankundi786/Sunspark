@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import { setDictionary } from './lib/i18n';
+import { setPage } from './lib/page';
 import './index.css';
 
 function start() {
@@ -15,6 +16,8 @@ function start() {
   if (root.firstElementChild) hydrateRoot(root, app);
   else createRoot(root).render(app);
 }
+
+setPage(window.location.pathname);
 
 // The Urdu page lives at /ur/. Only its visitors download the Urdu text.
 if (/^\/ur(\/|$)/.test(window.location.pathname)) {

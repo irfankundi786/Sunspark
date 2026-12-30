@@ -8,9 +8,9 @@ import { detailsFor, TOOLS } from './calculator/tools';
 import { Reveal, Section, SectionHeading } from './ui/Reveal';
 
 const START = {
-  city: '',
-  bill: 15000, units: '', systemKw: 5,
-  panelWatts: 550,
+  city: '', name: '', phone: '',
+  units: '', estimated: false, type: 'hybrid', backup: '1', hours: '4', isProtected: false, systemKw: 5,
+  panelWatts: 500,
   costPerUnit: '',
   pricePerWatt: '', batteryCost: '', otherCost: '', monthlySaving: '',
   batteryKwh: 5, loadWatts: 500,
@@ -42,6 +42,11 @@ export const Calculator = () => {
     // Slide the tab into view on phones, and bring the top of the tool back if it has scrolled away
     tab.scrollIntoView({ block: 'nearest', inline: 'center' });
   };
+  // On phones the answer is below the form, so bring it into view once it has been drawn
+  const showAnswer = () => {
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    setTimeout(() => answerRef.current?.scrollIntoView({ block: 'start' }), 60);
+  };
   const onKeyDown = (e) => {
     const forward = isUrdu() ? -1 : 1;
     const step = { ArrowRight: forward, ArrowLeft: -forward }[e.key];
@@ -50,6 +55,8 @@ export const Calculator = () => {
     const index = TOOLS.findIndex(({ id }) => id === toolId);
     open(TOOLS[(index + step + TOOLS.length) % TOOLS.length].id);
   };
+
+  const showWorking = tool.Working && state.estimated;
 
   return (
     <Section id="calculator" aria-labelledby="calculator-heading" tone="soft">
@@ -76,20 +83,21 @@ export const Calculator = () => {
             })}
           </div>
 
-          <div id="calculator-panel" role="tabpanel" aria-labelledby={`tab-${toolId}`} className="mt-4 sm:mt-5 grid lg:grid-cols-2 gap-4 sm:gap-5 items-start">
+          <div id="calculator-panel" role="tabpanel" aria-labelledby={`tab-${toolId}`} className="mt-4 sm:mt-5">
+            <div className="grid lg:grid-cols-2 gap-4 sm:gap-5 items-start">
             <div className="panel spot rounded-[2rem] p-5 sm:p-9">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={toolId} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.22 }} className="space-y-8">
                   <h3 className="text-2xl font-bold text-on-surface text-balance">{t(tool.intro)}</h3>
-                  <tool.Form s={state} set={set} />
-                  <details className="group/how border-t border-surface-container-high pt-2">
+                  <tool.Form s={state} set={set} showAnswer={showAnswer} open={open} />
+                  {!showWorking && <details className="group/how border-t border-surface-container-high pt-2">
                     <summary className="flex items-center justify-between gap-4 min-h-11 cursor-pointer list-none font-bold text-primary [&::-webkit-details-marker]:hidden">
                       {t('How this is worked out')} <ChevronDown className="w-5 h-5 transition-transform duration-300 group-open/how:rotate-180" aria-hidden="true" />
                     </summary>
                     <ul className="mt-2 ps-5 list-disc space-y-2 text-on-surface-variant leading-relaxed">
-                      {tool.how().map((line) => <li key={line}>{line}</li>)}
+                      {tool.how().map((line, i) => <li key={i}>{line}</li>)}
                     </ul>
-                  </details>
+                  </details>}
                 </motion.div>
               </AnimatePresence>
               {summary && (
@@ -103,11 +111,14 @@ export const Calculator = () => {
             </div>
             <div ref={answerRef} aria-live="polite" className="scroll-mt-24 on-navy answer spot lg:sticky lg:top-24 text-white rounded-[2rem] p-6 sm:p-10 flex flex-col justify-center min-h-80 lg:min-h-[30rem]">
               <motion.div key={toolId} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
-                <LeadDetails.Provider value={{ city: state.city, setCity: (city) => set({ city }), lines: detailsFor(toolId, state) }}>
+                <LeadDetails.Provider value={{ city: state.city, name: state.name, phone: state.phone, set, lines: detailsFor(toolId, state) }}>
                   <tool.Answer s={state} set={set} open={open} />
                 </LeadDetails.Provider>
               </motion.div>
             </div>
+            </div>
+            {/* Outside the two columns, or the sticky answer would slide over it */}
+            {showWorking && <tool.Working s={state} />}
           </div>
         </Reveal>
       </div>

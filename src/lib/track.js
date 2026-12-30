@@ -11,7 +11,7 @@ export function track(event, details) {
 }
 
 const KINDS = [
-  ['whatsapp_click', 'a[href^="https://wa.me/"]'],
+  ['whatsapp_click', 'a[href^="https://api.whatsapp.com/"]'],
   ['call_click', 'a[href^="tel:"]'],
   ['email_click', 'a[href^="mailto:"]'],
   ['solar_wallet_click', 'a[href^="https://sun-wallet."]'],

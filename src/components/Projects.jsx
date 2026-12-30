@@ -1,17 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Expand, MessageCircle, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Expand, MessageCircle, X } from 'lucide-react';
 import { PROJECTS } from '../data/site';
 import { whatsappLink } from '../lib/contact';
 import { isUrdu, t } from '../lib/i18n';
+import { projectLink, projectTitle } from '../lib/page';
 import { ImageReveal, Reveal, Section, SectionHeading } from './ui/Reveal';
 
 /** Native <dialog>, so the browser handles Escape, focus trapping and returning focus. */
-function Gallery({ project, start, onClose }) {
+export function Gallery({ project, start, onClose }) {
   const dialogRef = useRef(null);
   const swipeFrom = useRef(null);
   const [index, setIndex] = useState(start);
   const { photos } = project;
-  const title = `${t(project.capacity)} ${t(project.title)}`;
+  const title = projectTitle(project);
   const forward = isUrdu() ? -1 : 1; // the right-hand side is "back" when reading right to left
   const move = (step) => setIndex((i) => (i + step + photos.length) % photos.length);
 
@@ -81,10 +82,10 @@ function Gallery({ project, start, onClose }) {
 }
 
 /** One photo in a showcase card: wipes in, then zooms gently under the mouse. */
-const Shot = ({ photo, delay, className, onOpen }) => (
+export const Shot = ({ photo, delay, className, eager, onOpen }) => (
   <button type="button" onClick={onOpen} aria-label={t('Enlarge photo: {name}', { name: t(photo.alt) })} className={`group relative rounded-2xl sm:rounded-3xl ${className}`}>
     <ImageReveal delay={delay} className="absolute inset-0 rounded-[inherit]">
-      <img src={photo.src} alt={t(photo.alt)} loading="lazy" className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.06]" />
+      <img src={photo.src} alt={t(photo.alt)} loading={eager ? 'eager' : 'lazy'} className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.06]" />
     </ImageReveal>
     <span className="absolute end-3 top-3 w-10 h-10 rounded-full bg-navy-950/75 text-white flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" aria-hidden="true">
       <Expand className="w-4 h-4" />
@@ -131,11 +132,11 @@ export const Projects = () => {
         onScroll={onScroll}
         className="no-scrollbar relative flex gap-5 lg:gap-8 overflow-x-auto snap-x snap-mandatory px-4 scroll-px-4 sm:px-[max(2rem,calc((100%-var(--wrap))/2+2rem))] sm:scroll-px-[max(2rem,calc((100%-var(--wrap))/2+2rem))]"
       >
-        {PROJECTS.map((project, i) => {
+        {PROJECTS.map((project) => {
           const portrait = project.photos.findIndex((p) => p.src.endsWith('a.webp'));
           const others = [0, 1, 2].filter((n) => n !== portrait);
           return (
-            <li key={i} className="snap-start shrink-0 w-[88vw] sm:w-[80vw] max-w-[60rem]">
+            <li key={project.slug} className="snap-start shrink-0 w-[88vw] sm:w-[80vw] max-w-[60rem]">
               <div className="grid grid-cols-[4fr_5fr] grid-rows-2 gap-2.5 sm:gap-4 h-[24rem] sm:h-[30rem] lg:h-[clamp(24rem,58svh,40rem)]">
                 <Shot photo={project.photos[portrait]} className="row-span-2" onOpen={() => setOpen({ project, start: portrait })} />
                 {others.map((n, k) => (
@@ -144,7 +145,12 @@ export const Projects = () => {
               </div>
               <Reveal delay={0.15} className="mt-5 sm:mt-6 flex items-baseline gap-4 sm:gap-6">
                 <p className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-solar whitespace-nowrap">{t(project.capacity)}</p>
-                <h3 className="text-lg sm:text-2xl font-bold leading-snug">{t(project.title)}</h3>
+                <div>
+                  <h3 className="text-lg sm:text-2xl font-bold leading-snug">{t(project.title)}{project.city && `, ${t(project.city)}`}</h3>
+                  <a href={projectLink(project)} aria-label={t('See this project: {title}', { title: projectTitle(project) })} className="inline-flex items-center gap-2 py-2 font-semibold text-solar underline underline-offset-4">
+                    {t('See this project')} <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+                  </a>
+                </div>
               </Reveal>
             </li>
           );

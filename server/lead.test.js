@@ -40,6 +40,12 @@ test("attaches a JPEG photo and refuses anything else", async () => {
   assert.equal(calls.length, 1);
 });
 
+test("accepts a calculator result with a phone number", async () => {
+  const calls = mockResend();
+  assert.equal((await send({ ...lead, source: "calculator", message: "System size: 5 kW" })).status, 200);
+  assert.match(calls[0].body.text, /Source: Website calculator/);
+});
+
 test("rejects invalid details without sending", async () => {
   const calls = mockResend();
   for (const bad of [{ name: "" }, { phone: "abc" }, { phone: "123" }, { email: "nope" }, { source: "other" }]) {

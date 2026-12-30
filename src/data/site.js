@@ -45,6 +45,10 @@ export const SOLUTIONS = [
   },
 ];
 
+// Lowest and highest price per watt in rupees, for the whole installed system. The quick estimate shows a price
+// range only while this is set. Leave it null until the owner confirms today's prices, for example { min: 0, max: 0 }.
+export const PRICE_PER_WATT = null;
+
 export const PANEL_BRANDS = ['Jinko', 'LONGi Hi-MO 6', 'JA Solar', 'Canadian Solar'];
 export const INVERTER_BRANDS = ['iTel', 'RayBit'];
 export const INVERTER_SIZES = ['4 kW', '6 kW'];
@@ -67,8 +71,15 @@ export const PROCESS = [
 
 const photo = (file, alt) => ({ src: `/projects/photos/${file}.webp`, alt });
 // Genuine SunSpark installation photos. The first photo is the cover.
+// Each project has its own page at /projects/<slug>/. Never change a slug once it is live: shared links would break.
+// Fill these in from real facts, with the customer's permission, and add the Urdu to ur.js:
+//   city: 'Dera Ismail Khan', date: 'March 2026',
+//   need: 'What the customer asked for.', work: 'Panels, inverter and battery used.', result: 'What changed for them.',
+// Google is asked to list a page only once it has a `city` and a `work` text. `solarKw` is the size of the panels.
 export const PROJECTS = [
   {
+    slug: '7-kw-home-solar',
+    solarKw: 7,
     capacity: '7 kW',
     title: 'Residential solar installation',
     photos: [
@@ -78,6 +89,8 @@ export const PROJECTS = [
     ],
   },
   {
+    slug: '5-kw-home-solar',
+    solarKw: 5,
     capacity: '5 kW',
     title: 'Residential solar installation',
     photos: [
@@ -87,6 +100,8 @@ export const PROJECTS = [
     ],
   },
   {
+    slug: '5-5-kw-home-solar',
+    solarKw: 5.5,
     capacity: '5.5 kW',
     title: 'Residential solar installation',
     photos: [
@@ -96,6 +111,8 @@ export const PROJECTS = [
     ],
   },
   {
+    slug: '7-kw-home-solar-2',
+    solarKw: 7,
     capacity: '7 kW',
     title: 'Residential solar installation',
     photos: [
@@ -105,6 +122,7 @@ export const PROJECTS = [
     ],
   },
   {
+    slug: '6-kw-itel-inverter',
     capacity: '6 kW',
     title: 'iTel inverter installation',
     photos: [

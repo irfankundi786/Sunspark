@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as site from '../data/site.js';
+import { BACKUP_LOADS, TARIFF } from '../data/tariff.js';
 import ur from '../data/ur.js';
 
 const SOURCE = new URL('../', import.meta.url);
-const files = readdirSync(SOURCE, { recursive: true }).filter((file) => file.endsWith('.jsx') && !/ui[\\/]|hero[\\/]kit/.test(file));
+const files = readdirSync(SOURCE, { recursive: true }).filter((file) => /\.jsx$|page\.js$/.test(file) && !/ui[\\/]|hero[\\/]kit/.test(file));
 // Shown as they are in both languages
 const SAME = new Set([...site.PANEL_BRANDS, ...site.INVERTER_BRANDS, 'Facebook', 'LinkedIn']);
 // Built from lists the search below cannot read
@@ -13,7 +14,7 @@ const EXTRA = [
   'Home', 'About', 'Services', 'Products', 'Projects', 'FAQ', 'Contact', 'Reviews', 'How solar works', 'Solar calculators', 'Net metering guide',
   'Repair, maintenance or storage', '{name}: watts each', '{name}: hours a day',
 ];
-const SKIP_KEYS = new Set(['image', 'src', 'href', 'url', 'map', 'brand', 'series', 'watts', 'efficiency', 'size', 'weight']);
+const SKIP_KEYS = new Set(['slug', 'image', 'src', 'href', 'url', 'map', 'brand', 'series', 'watts', 'efficiency', 'size', 'weight']);
 
 function collect(value, key, found) {
   if (typeof value === 'string') found.add(value);
@@ -24,6 +25,8 @@ function wanted() {
   const found = new Set(EXTRA);
   const { PHONES, EMAIL, REVIEWS, REVIEWS_URL, ...data } = site;
   collect(data, '', found);
+  found.add(TARIFF.checked);
+  BACKUP_LOADS.forEach(({ name }) => found.add(name));
   REVIEWS.forEach(({ date }) => found.add(date));
   const literal = `('(?:[^'\\\\\\n]|\\\\.)*'|"(?:[^"\\\\\\n]|\\\\.)*")`;
   for (const file of files) {

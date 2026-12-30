@@ -1,7 +1,7 @@
 import { createRateLimiter, fail, isSameOrigin } from "./http.js";
 
 const isRateLimited = createRateLimiter(5, 10 * 60_000);
-const SOURCES = { chatbot: "Website chatbot", contact: "Website contact form" };
+const SOURCES = { chatbot: "Website chatbot", contact: "Website contact form", calculator: "Website calculator" };
 const DEFAULT_FROM = "SunSpark Website <onboarding@resend.dev>";
 
 const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");

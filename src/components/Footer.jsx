@@ -5,6 +5,7 @@ import { Logo } from './ui/Logo';
 import { EMAIL, OFFICES, PHONES, SOCIAL, SOLUTIONS } from '../data/site';
 import { SOLAR_WALLET_URL } from '../lib/contact';
 import { isUrdu, t } from '../lib/i18n';
+import { otherLanguageLink, sectionLink } from '../lib/page';
 
 const LinkedinIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -48,7 +49,7 @@ export const Footer = ({ onEnquire }) => (
     <div className="wrap pt-12 lg:pt-16 pb-24 sm:pb-8">
       <div className="grid grid-cols-2 lg:grid-cols-[1.25fr_1.15fr_0.8fr_1.2fr] gap-x-6 gap-y-10 lg:gap-x-12 xl:gap-x-16 items-start">
         <div className="max-lg:col-span-2">
-          <a href="#home" aria-label={t('SunSpark Solar Solution, back to top')} className="inline-block text-white"><Logo large /></a>
+          <a href={sectionLink('#home')} aria-label={t('SunSpark Solar Solution, back to top')} className="inline-block text-white"><Logo large /></a>
           <p className="mt-5 max-w-xs leading-relaxed">{t('Solar for homes, businesses, tube-wells and chakis in Dera Ismail Khan and Islamabad.')}</p>
           <ul className="mt-6 flex gap-3">
             {SOCIAL.map(({ label, href }) => {
@@ -69,7 +70,7 @@ export const Footer = ({ onEnquire }) => (
         </Column>
 
         <Column title={t('Explore')} className="lg:pt-3">
-          <ul>{EXPLORE.map(([label, href]) => <li key={href}><a href={href} className={linkClass}>{t(label)}</a></li>)}</ul>
+          <ul>{EXPLORE.map(([label, href]) => <li key={href}><a href={sectionLink(href)} className={linkClass}>{t(label)}</a></li>)}</ul>
         </Column>
 
         <Column title={t('Contact')} className="max-lg:col-span-2 lg:pt-3">
@@ -87,7 +88,7 @@ export const Footer = ({ onEnquire }) => (
 
       <div className="mt-10 lg:mt-12 pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-8 gap-y-1 sm:pr-20 min-[100rem]:pr-0">
         <p className="text-sm"><bdi dir="ltr">© <Year /> SunSpark Solar Solution</bdi></p>
-        <a href={isUrdu() ? '/' : '/ur/'} lang={isUrdu() ? 'en' : 'ur'} className={`${linkClass} self-start font-semibold text-white`}>{isUrdu() ? 'English' : 'اردو'}</a>
+        <a href={otherLanguageLink()} lang={isUrdu() ? 'en' : 'ur'} className={`${linkClass} self-start font-semibold text-white`}>{isUrdu() ? 'English' : 'اردو'}</a>
         <a href={SOLAR_WALLET_URL} {...external} className={`${linkClass} self-start inline-flex! items-center gap-1.5 font-semibold text-white`}>
           {t('Solar Wallet (Energy Only)')} <ArrowUpRight className="w-4 h-4 text-solar" aria-hidden="true" />
         </a>

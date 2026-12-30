@@ -1,18 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applianceUse, backupHours, estimateSolar, projectBudget, runningCost, sizeSystem } from './solarEstimate.js';
+import { applianceUse, backupHours, projectBudget, runningCost, sizeSystem } from './solarEstimate.js';
 
 const appliances = [
   { name: 'Fan', qty: 4, watts: 75, hours: 10 }, // 3 kWh
   { name: 'AC', qty: 1, watts: 1500, hours: 6 }, // 9 kWh
   { name: 'Iron', qty: 0, watts: 1000, hours: 1 },
 ];
-
-test('savings never exceed the bill', () => {
-  const r = estimateSolar({ monthlyBill: 15000, monthlyUnits: 400, systemKw: 5 });
-  assert.equal(r.annualSavings, 180000);
-  assert.equal(r.coverage, 100);
-});
 
 test('appliances add up and unused ones are ignored', () => {
   const r = applianceUse(appliances);
